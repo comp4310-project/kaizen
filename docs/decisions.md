@@ -153,3 +153,15 @@ more than people would, so agreement and SUS figures are likely generous.
 There was also no API key, so every LLM step ran on qwen2.5:7b through Ollama, the local
 fallback P3 section 5.2 allows. Those results describe a 7B model, not the Claude models P3
 planned.
+
+## 2026-11-29 Care before hospital counts as admissions
+
+The real comments come from an ambulance service, so most describe waiting for an
+ambulance or care at the scene. The guide defined stage as where in the hospital stay
+something happened, which left these with no stage. The adjudicator marked 148 of 150
+`unclear`, while annotator 1 and the model chose `admissions`, which is why stage accuracy
+came out at 0.01. We added a rule: care before reaching hospital is `admissions`, because it
+is how the patient enters hospital care, and `unclear` is only for comments that name no
+step of care. We chose this over a new stage label because a new label would change the
+database, the synthetic data and every screen, for one data source. The rule is in the guide
+and in the model's instructions, so the prompt version changes with it.

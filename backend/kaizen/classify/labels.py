@@ -79,7 +79,7 @@ CATEGORY_RULES = {
 }
 
 STAGE_RULES = {
-    Stage.ADMISSIONS: "arriving and being admitted: ED waits, triage, waiting for a bed",
+    Stage.ADMISSIONS: "getting to hospital and being admitted: ambulance waits and care on the way, ED waits, triage, waiting for a bed",
     Stage.EXAMINATION_AND_DIAGNOSIS: "assessment, tests, scans, results and diagnosis",
     Stage.CARE_ON_THE_WARD: "day to day care during the stay: nursing, medication rounds, food, the room, visiting",
     Stage.OPERATIONS_AND_PROCEDURES: "surgery, procedures, anaesthesia and recovery straight after",
@@ -101,6 +101,7 @@ CLOSE_CALLS = [
     "Medication given late is quality. The wrong drug or dose, or a missed dose, is safety.",
     "Staff comments about other teams or handovers usually fall under communication or institutional_processes.",
     "If a comment covers several stages, choose the stage the main problem is in.",
+    "Care before reaching hospital (waiting for an ambulance, care at the scene, the journey, handover at the ED door) is admissions. Use unclear only when the comment names no step of care at all.",
     "When unsure between two urgency levels, choose the higher one.",
 ]
 
