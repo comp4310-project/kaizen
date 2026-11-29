@@ -324,3 +324,15 @@ def test_local_ollama_models_are_sent_no_reasoning_effort() -> None:
     assert "reasoning_effort" not in sent
     reply_text(fake, model="anthropic/claude-haiku-5-5", reasoning_effort="low")
     assert sent["reasoning_effort"] == "low"
+
+
+def test_care_before_hospital_counts_as_admissions() -> None:
+    # The real comments are from an ambulance service. Without this rule the model and the
+    # annotators split between admissions and unclear (docs/decisions.md, 2026-11-29).
+    from pathlib import Path
+
+    from kaizen.classify.prompt import SYSTEM_PROMPT
+
+    assert "Care before reaching hospital" in SYSTEM_PROMPT
+    guide = (Path(__file__).resolve().parents[2] / "docs" / "labelling-guide.md").read_text(encoding="utf-8")
+    assert "counts as `admissions`" in guide
