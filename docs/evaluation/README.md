@@ -24,6 +24,7 @@ not what the design can do.
 | De-identification recall | synthetic test set, 300 details | 98.3% | 95% | yes |
 | De-identification: tags removing non-personal text | synthetic test set | 0% | under 5% | yes |
 | De-identification: tags removing non-personal text | 1,625 real comments | 0 of 7 (was 32 of 39) | under 5% | yes, after #28 |
+| De-identification recall | 1,625 real comments, 7 details | 7 of 7 | 95% | yes, but a small sample |
 | Sentiment macro F1, local LLM | 150 hand-labelled real comments | 0.67 | 0.75 | no |
 | Category micro F1, local LLM | same | 0.37 | 0.70 | no |
 | Stage accuracy, local LLM | same | 0.01 | 65% | no |
@@ -137,8 +138,25 @@ On the synthetic test set recall was already above target. On the real comments 
 33 name tags removed something that was not a name: Mum, Dad, Gran, a hospital (RVI), the
 ambulance service (NEAS), misspelt drug names, "However". After #28, 1 name tag remains and
 it is a real first name. The test set now includes 64 such hard cases, so the under-5% target
-is measured on every pull request. Recall of names on the real comments is not measured,
-because nobody has marked the names in them.
+is measured on every pull request.
+
+Recall on the real comments is now measured too. All 1,625 were read once and every
+personal detail marked: one staff first name, five calendar dates (two of them the dates
+an ambulance attended, one a date of death) and one 999 incident number. That is only 7
+details, because people rarely name anyone in ambulance feedback. De-identification found
+all 7, and its 7 tags are exactly those details. The marks are in
+[fft-deid-details.csv](fft-deid-details.csv) as comment id, character range, type and a
+hash of the text, never the text itself, and the check runs with
+`python -m kaizen.deid.evaluate --csv ../data/raw/fft-see-and-convey.csv --gold ../docs/evaluation/fft-deid-details.csv`
+after `scripts/fetch_fft_comments.py`. One reader (Claude Code, run by Hemanth) marked
+them, so a missed detail in the reading would also be missed in the score.
+
+Three things in the real comments are left in, because FR2 does not list them: ambulance
+crew numbers ("Crew no2570", "Crew ID no: FS11"), place and hospital names (Sunderland,
+the RVI, Cramlington) and ages over 89 ("I am 90 years of age", "my 99 year old friend").
+None names a person on its own, but together they narrow it down. US Safe Harbor rules
+would remove ages over 89; PHIPA has no such list. Whether to add any of them is for the
+team to decide.
 
 ## Usability (NFR4)
 
