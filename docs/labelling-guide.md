@@ -68,11 +68,13 @@ Examples:
 ## Stage of care
 
 One per comment: where in the hospital stay the problem (or praise) happened. If a comment
-covers several stages, pick the one the main problem is in.
+covers several stages, pick the one the main problem is in. Care before the patient reaches
+hospital (waiting for an ambulance, care at the scene, the journey, handover at the ED door)
+counts as `admissions`, because it is how the patient enters hospital care.
 
 | Label | Use when the comment is about |
 |---|---|
-| `admissions` | Arriving and getting admitted: ED waits, triage, waiting for a bed, being admitted. |
+| `admissions` | Getting to hospital and being admitted: ambulance waits and care on the way, ED waits, triage, waiting for a bed, being admitted. |
 | `examination_and_diagnosis` | Assessment, tests, scans, results and diagnosis. |
 | `care_on_the_ward` | Day to day care during the stay: nursing, medication rounds, food, the room, visiting. |
 | `operations_and_procedures` | Surgery, procedures, anaesthesia and recovery straight after. |
@@ -80,6 +82,7 @@ covers several stages, pick the one the main problem is in.
 | `unclear` | The comment does not say, or it is about the hospital in general. |
 
 - "Triage took four hours and nobody checked on us." `admissions`
+- "We waited three hours for the ambulance, but the crew were brilliant." `admissions`
 - "My CT results took three days to come back." `examination_and_diagnosis`
 - "Call bells on the ward went unanswered at night." `care_on_the_ward`
 - "The anaesthetist explained everything before my knee surgery." `operations_and_procedures`

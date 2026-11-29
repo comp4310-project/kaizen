@@ -75,6 +75,12 @@ adjudicator followed the guide and marked 148 of the 150 `unclear`. Annotator 1 
 of them under `admissions`, and so did the model. The guide needs a rule for pre-hospital
 comments before stage means anything on this data.
 
+Update, 2026-11-29: the guide now has that rule. Care before the patient reaches hospital
+(waiting for an ambulance, care at the scene, the journey, handover at the ED door) counts as
+`admissions`, and `unclear` is only for comments that name no step of care. The 0.01 below
+was measured against labels made under the old guide, so it says more about the guide than
+the model. Stage gets measured again on the new hand labels, made with the new rule.
+
 Against the adjudicated labels, qwen2.5:7b scored sentiment macro F1 0.67, category micro
 F1 0.37, stage accuracy 0.01 (it chose `admissions` for nearly everything and never
 `unclear`) and found 4 of the 10 high-urgency comments. On all 1,625 comments its sentiment
@@ -213,6 +219,7 @@ Grouping and the dashboard work: the top real issue, ambulance arrival delays, i
 and correctly named, and participants reached its comments in one click. The weak parts are
 everything the 7B model writes: labels, issue names and suggestions. Rerunning with the
 models P3 planned is the obvious next test, and `kaizen.evaluate --llm` is wired for it.
-The stage-of-care label does not fit pre-hospital comments and needs a rule in the guide.
+The stage-of-care label did not fit pre-hospital comments. The guide now has a rule for
+them, and stage needs measuring again against labels made with it.
 And synthetic data flatters a model trained on it so much that only the real-comment
 numbers should be used to judge FR3.
