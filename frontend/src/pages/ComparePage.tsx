@@ -157,7 +157,7 @@ function CompareResults({ by, unit, from, to }: { by: CompareBy; unit?: string; 
       </p>
       {data && data.totals.patient + data.totals.staff > 0 && (
         <p className="small" role="status">
-          <strong>Label review for this comparison:</strong>{" "}
+          <strong>Review status for {count(data.totals.patient + data.totals.staff, "label")}:</strong>{" "}
           {data.checked.toLocaleString()} checked by a person,{" "}
           {(data.totals.patient + data.totals.staff - data.checked).toLocaleString()} not yet checked.
         </p>
