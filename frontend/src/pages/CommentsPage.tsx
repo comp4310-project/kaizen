@@ -93,7 +93,7 @@ export function CommentsPage() {
 
   return (
     <section>
-      <p className="breadcrumb"><Link to="/compare">Compare</Link></p>
+      <p className="breadcrumb"><Link to="/compare">Back to Compare</Link></p>
       <div className="page-head">
         <h1>Comments</h1>
         <p className="muted">{describe(filters, managerUnit)} All text is de-identified.</p>
