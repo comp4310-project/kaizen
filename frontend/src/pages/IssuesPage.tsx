@@ -27,19 +27,19 @@ function ColumnHelp() {
         </dd>
         <dt>Comments, Patient or family, Staff</dt>
         <dd>How many comments make up the issue, and how many came from patients or families and from staff.</dd>
-        <dt>Main stage</dt>
+        <dt>Most common care stage</dt>
         <dd>
           The part of the hospital stay most of its comments are about, for example admission, care on the ward or
           discharge.
         </dd>
         <dt>Negative</dt>
         <dd>The share of its comments that are complaints rather than praise or neutral remarks.</dd>
-        <dt>Rising</dt>
+        <dt>More comments this week</dt>
         <dd>
           At least 3 comments in the most recent week of feedback, and at least twice as many as in an average
           week over the month before. It is an early warning, not a measure of how serious the issue is.
         </dd>
-        <dt>Outliers</dt>
+        <dt>Comments without an issue</dt>
         <dd>Comments that were not similar enough to any issue to be grouped. They are kept but not listed here.</dd>
         <dt>Typical example</dt>
         <dd>On an issue&apos;s page, the comments that best show what the issue is about. They are listed first.</dd>
@@ -91,7 +91,7 @@ export function IssuesPage() {
         {data?.run && (
           <p className="muted">
             Run {data.run.id}, {dateTime(data.run.created_at)}. {data.run.comments_used} comments grouped into issues,{" "}
-            {data.run.outliers} left out because they did not match any issue (outliers).
+            {data.run.outliers} did not match any issue.
             {isManager && ` Only issues with comments from unit ${me?.unit}.`}
           </p>
         )}
@@ -139,11 +139,11 @@ export function IssuesPage() {
                 <th scope="col" className="num">
                   Staff
                 </th>
-                <th scope="col" className="col-optional">Main stage</th>
+                <th scope="col" className="col-optional">Most common care stage</th>
                 <th scope="col" className="num">
                   Negative
                 </th>
-                <th scope="col">Rising</th>
+                <th scope="col">More comments this week</th>
               </tr>
             </thead>
             <tbody aria-busy={!data}>
@@ -154,7 +154,7 @@ export function IssuesPage() {
                   <th scope="row" className="issue-name">
                     <Link to={`/issues/${issue.id}`}>{issue.name}</Link>
                     {/* Below 900px the stage column is hidden and the stage sits here instead. */}
-                    <span className="narrow-stage muted small">Main stage: {words(issue.main_stage)}</span>
+                    <span className="narrow-stage muted small">Most common care stage: {words(issue.main_stage)}</span>
                   </th>
                   <td className="num">{issue.size}</td>
                   {isManager && <td className="num">{issue.unit_size ?? ""}</td>}
@@ -169,7 +169,7 @@ export function IssuesPage() {
                       {percent(issue.negative_share)}
                     </span>
                   </td>
-                  <td>{issue.rising ? <span className="badge badge-warn">Rising</span> : <span className="muted">No</span>}</td>
+                  <td>{issue.rising ? <span className="badge badge-warn">Yes</span> : <span className="muted">No</span>}</td>
                 </tr>
               ))}
             </tbody>

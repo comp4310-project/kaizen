@@ -45,6 +45,10 @@ seeder refuses to overwrite an existing database. No model keys or real data are
 
 ## Task study
 
+Tell participants that the session tests the interface and that they can stop at any time.
+Ask them to try each task independently. If someone gets stuck, record the outcome before
+giving help so assisted and independent completions can be counted separately.
+
 Read one task at a time. Start on the Issues page each time. Ask the participant to say
 when they think they have finished. Start the timer when you hand over the task and stop
 when they finish or give up. Keep the success criteria for the facilitator.
@@ -52,16 +56,28 @@ when they finish or give up. Keep the success criteria for the facilitator.
 | Task | Success criterion |
 |---|---|
 | Find the comments behind the highest ranked issue and tell me how many there are. | Opens Delayed discharge instructions and reports four comments. Record clicks from the issues page. |
-| Find a category reported only by patients or families, then compare the same feedback by care stage. | Identifies environment and switches the grouping to stage of care. |
+| Find a category reported only by patients or families. Then group the feedback by stage of care without changing the unit or date filters. | Identifies environment and switches the grouping to stage of care. |
 | Change the urgency of Comment 1 on the top issue from low to high and confirm its labels. | Comment 1 shows high urgency and checked by a person. |
 | On the top issue, show staff comments for unit 4B and download the displayed comments. | Two rows appear. Their IDs match the CSV and both rows are staff feedback from 4B. |
 
-For each task, record completion, elapsed seconds, navigation actions and any help
-given. After all four tasks, give the participant the ten-item
+Record the tested commit, browser, viewport and input method. Keep one copy of the
+following table per participant outside the repository. Record each outcome as
+`independent`, `assisted` or `incomplete`. Count clicks, taps and keyboard activations
+that navigate to the top issue in Task 1.
+
+| Task | Outcome | Seconds | Navigation actions | Help or observation |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+
+After all four tasks, give the participant the ten-item
 [System Usability Scale questionnaire](https://hci-studies.org/methods-and-measures/downloads/SUS_Brooke1996.pdf).
 For odd-numbered items, subtract 1 from the response. For even-numbered items, subtract
 the response from 5. Add the ten contributions and multiply by 2.5. Report the mean of
-the five scores and whether it reaches P3's target of 68. Use participant codes and keep
+the five scores and whether it reaches P3's target of 68. Also report independent
+completions for each task and the Task 1 navigation counts. Use participant codes and keep
 the individual forms out of the repository.
 
 | Participant code | Task outcomes and seconds | Task 1 clicks | SUS score |
