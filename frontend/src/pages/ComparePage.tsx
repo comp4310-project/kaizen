@@ -125,15 +125,6 @@ export function ComparePage() {
   );
 }
 
-/** Says plainly whether the counts rest on labels a person has checked. */
-function checkedLine(checked: number, total: number): string {
-  if (checked === 0) {
-    return `None of these ${count(total, "label")} has been checked by a person yet. All were set automatically, so treat the counts as a first look.`;
-  }
-  if (checked === total) return `All ${count(total, "label")} behind these counts have been checked by a person.`;
-  return `${checked.toLocaleString()} of the ${count(total, "label")} behind these counts have been checked by a person. The other ${(total - checked).toLocaleString()} were set automatically and not yet checked.`;
-}
-
 function CompareResults({ by, unit, from, to }: { by: CompareBy; unit?: string; from: string; to: string }) {
   const [data, setData] = useState<CompareOut | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -165,8 +156,10 @@ function CompareResults({ by, unit, from, to }: { by: CompareBy; unit?: string; 
           : "Loading comparison."}
       </p>
       {data && data.totals.patient + data.totals.staff > 0 && (
-        <p className="small">
-          {checkedLine(data.checked, data.totals.patient + data.totals.staff)}
+        <p className="small" role="status">
+          <strong>Review status for {count(data.totals.patient + data.totals.staff, "label")}:</strong>{" "}
+          {data.checked.toLocaleString()} checked by a person,{" "}
+          {(data.totals.patient + data.totals.staff - data.checked).toLocaleString()} not yet checked.
         </p>
       )}
       {data?.rows.length === 0 ? (
