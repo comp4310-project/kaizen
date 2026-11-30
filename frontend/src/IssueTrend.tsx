@@ -28,6 +28,7 @@ export function IssueTrend({ issueId }: { issueId: number }) {
   useEffect(() => {
     let current = true;
     setError(null);
+    setData(null);
     api.issueTrend(issueId).then(
       (out) => { if (current) setData(out); },
       (cause: unknown) => { if (current) setError(cause); },
