@@ -11,10 +11,13 @@ from pathlib import Path
 import pytest
 
 from kaizen.deid import deidentify
-from kaizen.deid.evaluate import MUST_FIND_ALL, evaluate, load
+from kaizen.deid.evaluate import MUST_FIND_ALL, detail_hash, evaluate, load, load_csv_with_gold
 from kaizen.deid.recognizers import luhn_valid
 
 TEST_SET = Path(__file__).parent / "data" / "deid_test_set.jsonl"
+REPO = Path(__file__).resolve().parents[2]
+FFT_GOLD = REPO / "docs" / "evaluation" / "fft-deid-details.csv"
+FFT_COMMENTS = REPO / "data" / "raw" / "fft-see-and-convey.csv"
 
 
 @pytest.mark.parametrize(
@@ -95,3 +98,39 @@ def test_targets_on_test_set() -> None:
     # The hard negatives must be in the set, or the 5% target measures nothing.
     for typ in ("KINSHIP", "ACRONYM", "DRUG", "TYPO"):
         assert report.keep_total[typ] >= 10, typ
+
+
+def test_real_comment_gold_file_is_well_formed() -> None:
+    """The marked details for the real NHS comments hold ids, ranges and hashes, never text."""
+    import csv
+
+    with FFT_GOLD.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert rows and set(rows[0]) == {"comment_id", "start", "end", "type", "hash"}
+    for row in rows:
+        assert 0 <= int(row["start"]) < int(row["end"])
+        assert row["type"] in {"PERSON", "DATE", "PHONE", "EMAIL", "HEALTH_CARD", "RECORD_NUMBER"}
+        assert len(row["hash"]) == 12
+
+
+def test_gold_loader_rejects_changed_text(tmp_path) -> None:
+    comments = tmp_path / "comments.csv"
+    comments.write_text("id,text\nc1,Thanks to Jill on the crew\n", encoding="utf-8")
+    gold = tmp_path / "gold.csv"
+    header = "comment_id,start,end,type,hash\n"
+    gold.write_text(header + f"c1,10,14,PERSON,{detail_hash('Jill')}\n", encoding="utf-8")
+    items = load_csv_with_gold(comments, gold, "id")
+    assert items[0]["details"] == [{"start": 10, "end": 14, "type": "PERSON"}]
+    assert evaluate(items).recall == 1.0
+
+    gold.write_text(header + f"c1,10,14,PERSON,{detail_hash('Rose')}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="no longer matches"):
+        load_csv_with_gold(comments, gold, "id")
+
+
+@pytest.mark.skipif(not FFT_COMMENTS.exists(), reason="run scripts/fetch_fft_comments.py first")
+def test_real_comments_all_details_found() -> None:
+    """Every marked detail in the 1,625 real comments is removed, and nothing else is."""
+    report = evaluate(load_csv_with_gold(FFT_COMMENTS, FFT_GOLD, "fft_comment_id"))
+    assert report.recall == 1.0, report.misses
+    assert report.over_removal_rate < 0.05, report.extra
