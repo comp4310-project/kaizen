@@ -50,7 +50,7 @@ export function SuggestionsPage() {
       </div>
       <div className="toolbar">
         <div className="field field-inline">
-          <label htmlFor="status-filter">Show</label>
+          <label htmlFor="status-filter">Suggestion status</label>
           <select id="status-filter" {...filter.props}>
             {FILTERS.map((f) => (
               <option key={f.label} value={f.value}>
