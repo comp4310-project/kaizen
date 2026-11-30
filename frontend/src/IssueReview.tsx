@@ -172,7 +172,8 @@ export function CommentReview({ comment, onUpdate }: {
         <form onSubmit={redact}>
           <div className="field">
             <label htmlFor={id + "redact"}>Select the text to redact</label>
-            <textarea id={id + "redact"} rows={4} readOnly value={text} onSelect={(event) => {
+            <p id={id + "redact-help"} className="small muted">Highlight the text you want to remove. Check the preview before confirming.</p>
+            <textarea id={id + "redact"} aria-describedby={id + "redact-help"} rows={4} readOnly value={text} onSelect={(event) => {
               setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd });
             }} />
           </div>
