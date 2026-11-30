@@ -11,12 +11,22 @@ that is not personal; P3 wants that for under 5% of tags.
 
 With --csv there are no answers to score against, so it lists every tagged span with a
 count for a person to judge. Run it only on your own machine, since it prints original text.
+
+With --csv and --gold it scores the CSV against marked details instead, for real comments
+we cannot commit:
+
+    python -m kaizen.deid.evaluate --csv ../data/raw/fft-see-and-convey.csv \\
+        --gold ../docs/evaluation/fft-deid-details.csv --id-column fft_comment_id
+
+The gold file holds the comment id, character range, type and a short hash of each detail,
+never the text. The hash stops the score if the comments change under it.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from dataclasses import dataclass, field
@@ -113,6 +123,36 @@ def print_report(report: Report) -> None:
             print(f"  #{item_id} {text!r}")
 
 
+def detail_hash(text: str) -> str:
+    """Short fingerprint of a detail, so a gold file can be checked without holding the text."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def load_csv_with_gold(path: Path, gold: Path, id_column: str, column: str = "text") -> list[dict]:
+    """Every comment in the CSV as a scoring item, with the details marked in `gold`.
+
+    Comments with no marked details are kept, so tags on them count as over-removal.
+    """
+    marked: dict[str, list[dict]] = {}
+    with gold.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            marked.setdefault(row["comment_id"], []).append(row)
+    items = []
+    with path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            text = row.get(column) or ""
+            details = []
+            for d in marked.pop(row[id_column], []):
+                start, end = int(d["start"]), int(d["end"])
+                if detail_hash(text[start:end]) != d["hash"]:
+                    raise ValueError(f"{row[id_column]}: marked detail at {start}-{end} no longer matches the text")
+                details.append({"start": start, "end": end, "type": d["type"]})
+            items.append({"id": row[id_column], "text": text, "details": details, "keep": []})
+    if marked:
+        raise ValueError(f"gold file names comments that are not in the CSV: {', '.join(sorted(marked))}")
+    return items
+
+
 def tag_counts(path: Path, column: str = "text") -> Counter:
     """(tag, tagged text) -> how often, over every comment in a CSV."""
     counts: Counter = Counter()
@@ -138,8 +178,12 @@ def main() -> None:
     parser.add_argument("test_set", type=Path, nargs="?")
     parser.add_argument("--csv", type=Path, help="list tagged spans in a CSV of comments")
     parser.add_argument("--column", default="text")
+    parser.add_argument("--gold", type=Path, help="with --csv: marked details to score against")
+    parser.add_argument("--id-column", default="fft_comment_id", help="with --gold: the CSV's comment id column")
     args = parser.parse_args()
-    if args.csv:
+    if args.csv and args.gold:
+        print_report(evaluate(load_csv_with_gold(args.csv, args.gold, args.id_column, args.column)))
+    elif args.csv:
         print_tag_counts(tag_counts(args.csv, args.column))
     elif args.test_set:
         print_report(evaluate(load(args.test_set)))
