@@ -19,6 +19,7 @@ export function LoginPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     // The button stays enabled so people can find out what is missing.
     if (!username || !password) {
       setError(new Error("Enter your username and password."));
