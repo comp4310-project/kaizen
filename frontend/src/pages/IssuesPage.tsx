@@ -85,7 +85,7 @@ export function IssuesPage() {
         <h1>Recurring issues</h1>
         {!data && !error && (
           <p className="muted" role="status">
-            Loading issues. The list replaces the grey rows when it arrives.
+            Loading recurring issues.
           </p>
         )}
         {data?.run && (
