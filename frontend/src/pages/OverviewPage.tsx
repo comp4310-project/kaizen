@@ -15,7 +15,7 @@ function KeyNumbers({ data }: { data: OverviewOut }) {
     ["Staff", c.staff],
     ["Labelled", c.labelled, `${c.confirmed.toLocaleString()} checked by a person`],
     ["Issues", data.issues.count],
-    ["Rising", data.issues.rising],
+    ["Issues with more comments this week", data.issues.rising],
   ];
   return (
     <dl className="key-numbers">
@@ -143,7 +143,7 @@ export function OverviewPage() {
                         <th scope="col">Issue</th>
                         <th scope="col" className="num">{data.unit ? "Your unit" : "Comments"}</th>
                         <th scope="col" className="num col-optional">Negative</th>
-                        <th scope="col">Rising</th>
+                        <th scope="col">More comments this week</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -153,7 +153,7 @@ export function OverviewPage() {
                           <th scope="row"><Link to={`/issues/${issue.id}`}>{issue.name}</Link></th>
                           <td className="num">{issue.unit_size ?? issue.size}</td>
                           <td className="num col-optional">{percent(issue.negative_share)}</td>
-                          <td>{issue.rising ? <span className="badge badge-warn">Rising</span> : <span className="muted">No</span>}</td>
+                          <td>{issue.rising ? <span className="badge badge-warn">Yes</span> : <span className="muted">No</span>}</td>
                         </tr>
                       ))}
                     </tbody>
