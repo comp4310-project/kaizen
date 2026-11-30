@@ -97,12 +97,12 @@ export function ComparePage() {
           </div>
         )}
         <div className="field">
-          <label htmlFor="compare-from">From date</label>
+          <label htmlFor="compare-from">Feedback from</label>
           <input id="compare-from" type="date" {...from.props}
             aria-invalid={invalidRange} aria-describedby={invalidRange ? "compare-date-error" : undefined} />
         </div>
         <div className="field">
-          <label htmlFor="compare-to">To date</label>
+          <label htmlFor="compare-to">Feedback through</label>
           <input id="compare-to" type="date" {...to.props}
             aria-invalid={invalidRange} aria-describedby={invalidRange ? "compare-date-error" : undefined} />
         </div>

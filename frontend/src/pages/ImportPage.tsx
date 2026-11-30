@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type ImportOut } from "../api";
 import { ProcessPanel } from "../ProcessPanel";
 import { ErrorNotice } from "../states";
@@ -7,6 +7,12 @@ export function ImportPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<ImportOut | null>(null);
+
+  const resultNotice = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (result) resultNotice.current?.focus();
+  }, [result]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,7 +64,7 @@ export function ImportPage() {
         <div role="status">
           {busy && <p>Uploading and checking the CSV.</p>}
           {result && (
-            <p className="notice">
+            <p className="notice" ref={resultNotice} tabIndex={-1}>
               Batch {result.batch_id}: {result.saved} saved, {result.rejected} rejected.
               {result.saved > 0 && " The saved comments are not in any issue until they are processed below."}
             </p>
