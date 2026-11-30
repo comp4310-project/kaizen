@@ -15,7 +15,7 @@ function times(factor: number): string {
 function risingLine(t: TrendOut): string {
   const average = t.prior_weekly_average.toLocaleString(undefined, { maximumFractionDigits: 2 });
   const facts = `${count(t.last_week, "comment")} in the 7 days to ${shortDate(t.as_of)}, against an average of ${average} a week in the 4 weeks before.`;
-  const rule = `An issue is rising when its last 7 days have at least ${t.rising_min_comments} comments and at least ${times(t.rising_factor)} that average.`;
+  const rule = `The flag appears when the latest week has at least ${t.rising_min_comments} comments and at least ${times(t.rising_factor)} that average.`;
   return `${facts} ${rule}`;
 }
 
@@ -49,12 +49,12 @@ export function IssueTrend({ issueId }: { issueId: number }) {
     <section className="issue-trend" aria-labelledby="trend-heading">
       <h2 id="trend-heading" className="visually-hidden">Trend</h2>
       <p>
-        {data.rising ? <span className="badge badge-warn">Rising</span> : <strong>Not rising.</strong>} {risingLine(data)}
+        {data.rising ? <span className="badge badge-warn">More comments this week</span> : <strong>No increase flagged.</strong>} {risingLine(data)}
       </p>
       <WeeklyChart id={`issue-${issueId}-weeks`} weeks={data.weeks}
         caption={data.unit ? `Comments per week from unit ${data.unit}` : "Comments per week"} />
       {me?.role === "manager" && (
-        <p className="muted small">The chart shows unit {data.unit} only. Rising is worked out on the whole issue, across all units.</p>
+        <p className="muted small">The chart shows unit {data.unit} only. The trend flag uses comments from all units.</p>
       )}
     </section>
   );
