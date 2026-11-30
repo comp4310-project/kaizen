@@ -118,7 +118,7 @@ export function OverviewPage() {
                   <WeeklyChart id="overview-weeks" weeks={data.weeks} showTitle={false}
                     caption={`Comments per week, 12 weeks to ${shortDate(data.weeks_as_of ?? data.weeks[data.weeks.length - 1].end)}`} />
                   <p className="muted small">
-                    Weeks end on the newest comment date, not today, the same way rising issues are worked out.
+                    The chart ends on the date of the newest comment. The issue trend uses that same week.
                   </p>
                 </>
               ) : (
