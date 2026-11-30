@@ -13,9 +13,9 @@ const groupNames: Record<CompareBy, string> = {
 };
 
 const groupMeaning: Record<CompareBy, string> = {
-  category: "Each row counts the labelled comments with that category from each group, across all issues and the filters above. Select a row or a count to read those comments.",
-  stage: "Each row counts the labelled comments about that stage of care from each group, across all issues and the filters above. Select a row or a count to read those comments.",
-  unit: "Each row counts the labelled comments recorded against that unit from each group, across all issues and the filters above. Select a row or a count to read those comments.",
+  category: "Each row counts the labelled comments with that category from each group, across all issues and the filters above.",
+  stage: "Each row counts the labelled comments about that stage of care from each group, across all issues and the filters above.",
+  unit: "Each row counts the labelled comments recorded against that unit from each group, across all issues and the filters above.",
 };
 
 /** The comments page for one row, with the same unit and dates as the comparison. */
@@ -182,6 +182,7 @@ function CompareResults({ by, unit, from, to }: { by: CompareBy; unit?: string; 
         </EmptyState>
       ) : (
         <>
+          {data && <p className="small">Select a row name or a nonzero count to view its comments.</p>}
           <div className="table-wrap" tabIndex={0} aria-labelledby="compare-caption">
             <table className="data-table">
               <caption id="compare-caption">Feedback by {groupNames[by].toLowerCase()}</caption>
@@ -197,11 +198,11 @@ function CompareResults({ by, unit, from, to }: { by: CompareBy; unit?: string; 
                 {!data && <SkeletonRows columns={["wide", "num", "num", "text"]} />}
                 {data?.rows.map((row) => (
                   <tr key={row.key}>
-                    <th scope="row"><Link to={commentsLink(by, row.key, filters)}>{label(row.key)}</Link></th>
+                    <th scope="row"><Link to={commentsLink(by, row.key, filters)}>{label(row.key)}<span className="visually-hidden"> comments from both groups</span></Link></th>
                     <CountCell value={row.patient} max={max} to={commentsLink(by, row.key, filters, "patient_family")}
-                      label={`${row.patient} from patients or families, ${words(row.key)}`} />
+                      label={`View ${count(row.patient, "comment")} from patients or families, ${words(row.key)}`} />
                     <CountCell value={row.staff} max={max} to={commentsLink(by, row.key, filters, "staff")}
-                      label={`${row.staff} from staff, ${words(row.key)}`} />
+                      label={`View ${count(row.staff, "comment")} from staff, ${words(row.key)}`} />
                     <td>{row.only
                       ? <span className="badge badge-warn">{row.only === "patient" ? "Only patients or families" : "Only staff"}</span>
                       : "Both groups"}</td>
