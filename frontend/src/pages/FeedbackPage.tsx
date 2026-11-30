@@ -106,9 +106,9 @@ export function FeedbackPage() {
             </div>
             <div className="field">
               <label htmlFor="feedback-text">Your feedback</label>
+              <p id="feedback-text-help" className="muted small">Up to 5,000 characters.</p>
               <textarea id="feedback-text" name="text" rows={5} required
                 aria-describedby="feedback-text-help" />
-              <p id="feedback-text-help" className="muted small">Up to 5,000 characters.</p>
             </div>
             <ErrorNotice error={error} />
             <button type="submit" className="btn btn-primary">Send feedback</button>
