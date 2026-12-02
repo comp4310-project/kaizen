@@ -2,8 +2,8 @@
 
 PR [#32](https://github.com/comp4310-project/kaizen/pull/32) delivered the implementation
 and was merged as `a456745`. Its CI passed. This handoff checks P3 Tables 8 and 9 against
-that main revision. No dataset generation, dependency installation or pipeline benchmark
-was repeated for this documentation review.
+that baseline and records the subsequent grouping rerun in PR #34. Paste-ready draft
+sections are available in [Bhavya’s P5 sections](p5-bhavya-sections.md).
 
 ## Responsibility checklist
 
@@ -13,7 +13,7 @@ was repeated for this documentation review.
 | Evaluation scripts | Complete: existing scorers reused for de-identification, classification, issue recovery, comparison and suggestion-rating workflows; JSON and readable reports | People must supply genuine labels and ratings; credentials needed for LLM comparisons |
 | Testing and integration | Complete: recorded 192 backend tests passed, zero failed; frontend build, package consistency and repository hygiene passed | Required peer review of future changes |
 | NFR3 performance | Benchmark implementation and local measurements complete | Browser page-load, network, MySQL and hosted-LLM performance remain unmeasured |
-| NFR5 reproducibility | Seeds, dependency lock, model hashes, parameters, commands and annotation guide complete | A second member must perform and document an independent rerun |
+| NFR5 reproducibility | Seeds, dependency lock, model hashes, parameters, commands and annotation guide complete | Teammate rerun recorded for the revised configuration. A matching-configuration rerun is still needed for full verification |
 
 Failed quality targets below are measured findings, not missing evaluation code. Full
 NFR3 deployment validation and NFR5 independent reproduction cannot be claimed complete.
@@ -37,7 +37,19 @@ and the wrapper in `scripts/evaluate.sh`. Full usage is in [Data and evaluation]
 The separate 1,200-row fixture and `kaizen.evaluate` runner are retained; their isolated
 experiments must not be combined with this 2,300-row prediction-based experiment.
 
-## Recorded results
+## Follow-up on main
+
+PR [#34](https://github.com/comp4310-project/kaizen/pull/34) reran the 2,300-row fixture
+on Windows after changing the default minimum issue size to 2% of grouped comments, with
+a floor of 8. The run used 33, recovered 8 of 8 planted issues and passed the medication,
+patient-only night noise and rising transport checks. It processed 1,000 comments in
+21.94 seconds. The slowest API sample on the full fixture was 0.505 seconds. The
+synthetic classification scores matched PR #32 at the reported precision. Public FFT
+sentiment was skipped in this rerun. This is a recorded teammate rerun with a different
+grouping rule and environment. The report records a dirty working tree before PR #34.
+See the [Windows results](../reports/issue-size-default/results.json).
+
+## Original PR #32 results
 
 These values come from [results.json](../reports/bhavya/results.json), measured on
 revision `ace0d7b` before PR #32 was squash-merged. Configuration: baseline TF-IDF/logistic
@@ -75,8 +87,8 @@ not generated for this benchmark.
 
 [Test evidence](../reports/bhavya/verification.json) records 192 passing backend tests,
 two dependency warnings, a passing frontend build and byte-for-byte in-memory dataset
-reproduction. That reproduction check was performed by AI in this workspace; no second
-person's reproduction is recorded.
+reproduction. That check used this workspace. The Windows rerun above verifies the
+classification results on another environment and reports grouping under the new rule.
 
 ## Commands for the next member
 
@@ -100,7 +112,8 @@ To regenerate only the synthetic fixture:
 
 A zero exit status is insufficient evidence that every target passed: quality failures
 are saved as FAIL, and caught grouping errors are saved as NOT_MEASURED. Read both
-`results.json` and `summary.md`. This review ran neither command above.
+`results.json` and `summary.md`. Use `--min-cluster-size 8` to request the earlier grouping parameter. To compare
+the entire historical run, use its recorded code revision and environment.
 
 ## Human review queue
 
@@ -109,15 +122,15 @@ are saved as FAIL, and caught grouping errors are saved as NOT_MEASURED. Read bo
    `heldout-300.csv` without training or prompt tuning on it. Use the documented
    `kaizen.evaluation.score agreement` and `labels` commands. Blank sheets and synthetic
    intent are not completed gold labels.
-2. Two reviewers rate ten comments from each top-15 issue using `issues-to-rate.csv`.
-   Score with `kaizen.evaluation.score issues`. The size-40 sheet contains only eleven
-   issues and must be described as partial against the top-15 protocol.
+2. Follow the [human issue-rating protocol](evaluation/human-issue-ratings.md) with the
+   [current-default rating sheet](../reports/issue-size-default/issues-to-rate.csv).
+   Score the independent CSV copies with `kaizen.evaluation.score issues`. This run
+   yielded twelve issues, so report the result as partial against the top-15 protocol.
 3. Generate the required suggestions and no-document controls when credentials are
    available, then have two people score 40 suggestions for relevance, actionability,
    citation support and unsafe treatment advice. Use the existing suggestion collector
    and `kaizen.evaluation.score suggestions`. No human suggestion score is recorded.
-4. Have a second member run the reproduction command and record revision, environment,
-   result differences and their actual participation. Do not label the existing AI
-   in-memory check as independent reproduction.
+4. Have a second member rerun the same revision and configuration selected for the
+   final report, then record the environment and any differences in results.
 5. Coordinate deployed performance and the five-person SUS/accessibility study with the
    responsible teammates. Browser/SUS results cannot be inferred from API timings or builds.

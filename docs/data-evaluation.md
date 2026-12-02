@@ -298,7 +298,7 @@ review notes separately.
 
 ## Final measured findings
 
-The final default run uses dataset version 2 and the existing minimum cluster size of 8.
+The original PR #32 run uses dataset version 2 and a fixed minimum cluster size of 8.
 The saved reports identify the code revision and exact dataset hash.
 
 | Check | Measured result | Target / result |
@@ -336,6 +336,7 @@ issue-quality score. Independent API aggregation checks passed for all three gro
 
 The size-40 run was chosen after seeing default fragmentation. It is explicitly
 exploratory, not an untouched-test estimate or a replacement for the default failure.
-The code default remains 8. Its timing is not used as the NFR3 benchmark; only the default
-configuration was benchmarked. A separate [eleven-issue reviewer sheet](../reports/bhavya/issues-to-rate-grouping-40.csv)
+PR #34 changed the code default to 2% of grouped comments, with a floor of 8.
+The size-40 run did not include an NFR3 benchmark. To request the original grouping
+parameter on current code, pass `--min-cluster-size 8` explicitly. A separate [eleven-issue reviewer sheet](../reports/bhavya/issues-to-rate-grouping-40.csv)
 is provided, but it has no completed human ratings.
