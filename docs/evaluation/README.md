@@ -25,7 +25,7 @@ not what the design can do.
 | De-identification: tags removing non-personal text | synthetic test set | 0% | under 5% | yes |
 | De-identification: tags removing non-personal text | 1,625 real comments | 0 of 7 (was 32 of 39) | under 5% | yes, after #28 |
 | De-identification recall | 1,625 real comments, 7 details | 7 of 7 | 95% | yes, but a small sample |
-| Sentiment macro F1, local LLM | 150 hand-labelled real comments | 0.67 | 0.75 | no |
+| Sentiment macro F1, local LLM | 150 real comments with simulated labels | 0.67 | 0.75 | no |
 | Category micro F1, local LLM | same | 0.37 | 0.70 | no |
 | Stage accuracy, local LLM | same | 0.01 | 65% | no |
 | Urgency: high comments flagged, local LLM | same, 10 high | 4 of 10 | 80% | no |
@@ -79,7 +79,7 @@ Update, 2026-11-29: the guide now has that rule. Care before the patient reaches
 (waiting for an ambulance, care at the scene, the journey, handover at the ED door) counts as
 `admissions`, and `unclear` is only for comments that name no step of care. The 0.01 below
 was measured against labels made under the old guide, so it says more about the guide than
-the model. Stage gets measured again on the new hand labels, made with the new rule.
+the model. Stage gets measured again on new annotations made with the new rule.
 
 Against the adjudicated labels, qwen2.5:7b scored sentiment macro F1 0.67, category micro
 F1 0.37, stage accuracy 0.01 (it chose `admissions` for nearly everything and never
