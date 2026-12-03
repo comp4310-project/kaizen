@@ -103,7 +103,7 @@ def test_blank_annotations_and_duplicate_predictions_rejected(tmp_path):
         predictions(pred)
 
 
-def test_issue_rubric_requires_both_raters_and_ten_comments(tmp_path):
+def test_issue_rubric_requires_both_raters(tmp_path):
     paths = [tmp_path / "one.csv", tmp_path / "two.csv"]
     fields = ["rank", "comment_id", "same_problem (y/n)", "name_is_specific (y/n)"]
     for path in paths:
@@ -112,9 +112,9 @@ def test_issue_rubric_requires_both_raters_and_ten_comments(tmp_path):
             writer.writeheader()
             for i in range(10):
                 writer.writerow(dict(zip(fields, [1, i, "y" if i < 8 else "n", "y"])))
-    assert score_issues(paths)["good_share"]["status"] == "PASS"
+    assert score_issues(paths)["by_rank"][1]["good"] is True
     paths[1].write_text(paths[1].read_text().replace("1,0,y,y", "1,0,n,y"))
-    assert score_issues(paths)["good_share"]["status"] == "FAIL"
+    assert score_issues(paths)["by_rank"][1]["good"] is False
     with pytest.raises(ValueError, match="two"):
         score_issues(paths[:1])
 

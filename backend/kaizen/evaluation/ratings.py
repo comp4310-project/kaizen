@@ -11,7 +11,8 @@ def score_issues(paths):
         raise ValueError("two independent rater files are required")
     sheets = []
     for path in paths:
-        rows = list(csv.DictReader(Path(path).open(encoding="utf-8-sig", newline="")))
+        with Path(path).open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
         items = {}
         for row in rows:
             key = (int(row["rank"]), int(row["comment_id"]))
@@ -27,14 +28,34 @@ def score_issues(paths):
     grouped = defaultdict(list)
     for key in sheets[0]:
         grouped[key[0]].append(key)
+    details = {}
     good = 0
-    for keys in grouped.values():
-        if len(keys) != 10:
-            raise ValueError("P3 requires ten comments per rated issue")
-        # Conservative agreement rule: both raters must find >=8 matching and a specific name.
-        good += all(sum(sheet[k][0] == "y" for k in keys) >= 8 and
-                    all(sheet[k][1] == "y" for k in keys) for sheet in sheets)
-    return {"issues": len(grouped), "good": good, "raters": 2,
-            "good_share": check(good / len(grouped), .70),
-            "scope": "top 15" if len(grouped) == 15 else "partial: fewer than 15 issues",
-            "exact_row_agreement": sum(sheets[0][k] == sheets[1][k] for k in sheets[0]) / len(sheets[0])}
+    full_samples = 0
+    for rank, keys in sorted(grouped.items()):
+        if not 1 <= rank <= 15 or len(keys) > 10:
+            raise ValueError("rate at most ten comments per issue in ranks 1 to 15")
+        ratings = [
+            {
+                "same_problem": sum(sheet[k][0] == "y" for k in keys),
+                "name_specific": all(sheet[k][1] == "y" for k in keys),
+            }
+            for sheet in sheets
+        ]
+        meets_rubric = None
+        if len(keys) == 10:
+            full_samples += 1
+            meets_rubric = all(r["same_problem"] >= 8 and r["name_specific"] for r in ratings)
+            good += meets_rubric
+        details[rank] = {"sample_size": len(keys), "ratings": ratings, "good": meets_rubric}
+
+    return {
+        "issues": len(grouped),
+        "full_samples": full_samples,
+        "good": good,
+        "raters": 2,
+        "good_share_observed": good / full_samples if full_samples else None,
+        "good_share": check(good / full_samples if full_samples == 15 else None, .70),
+        "scope": "top 15" if full_samples == 15 else "partial: fewer than 15 complete ten-comment samples",
+        "by_rank": details,
+        "exact_row_agreement": sum(sheets[0][k] == sheets[1][k] for k in sheets[0]) / len(sheets[0]),
+    }
