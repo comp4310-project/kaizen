@@ -115,6 +115,22 @@ are saved as FAIL, and caught grouping errors are saved as NOT_MEASURED. Read bo
 `results.json` and `summary.md`. Use `--min-cluster-size 8` to request the earlier grouping parameter. To compare
 the entire historical run, use its recorded code revision and environment.
 
+## Compare saved runs
+
+From the repository root, use the existing reports to check the Windows rerun without
+starting the pipeline. The comparison uses Python's standard library.
+
+```sh
+PYTHONPATH=backend python -m kaizen.evaluation.compare_runs \
+  reports/bhavya/results.json reports/issue-size-default/results.json
+```
+
+All four saved synthetic classification scores match at the recorded precision. The
+saved CSV hash, seed, classifier settings and evaluation row count match. The grouping
+settings differ, and the environment fields show different revisions and platforms.
+The comparison verifies those recorded fields. A teammate still needs to record a
+rerun with matching settings for the full NFR5 check.
+
 ## Human review queue
 
 1. Two members independently label copies of `reports/bhavya/calibration-100.csv`, check
