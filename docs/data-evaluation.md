@@ -193,7 +193,10 @@ Kaizen test comments.
 Give a copy to each of two reviewers. Fill both yes/no columns on every row.
 The issue is good only if both reviewers find at least eight comments about the same
 problem and judge its name specific. The scorer rejects missing rows and duplicate pairs.
-If fewer than 15 issues exist, its scope is explicitly partial.
+For an issue with fewer than ten available comments, keep every sampled row and record
+the actual size. The report gives each rater's counts and name decision for every issue.
+Only ten-comment samples contribute to the observed share. The formal 70% target is
+marked NOT_MEASURED unless all 15 ranks have ten rated comments each.
 
 ```sh
 .venv/bin/python -m kaizen.evaluation.score issues work/issues-a.csv work/issues-b.csv --out work/issue-ratings
