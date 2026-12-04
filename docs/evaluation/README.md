@@ -32,7 +32,8 @@ not what the design can do.
 | Baseline, trained on synthetic, all four labels | same | 0.27 / 0.24 / 0.09 / 0.10 | as above | no |
 | Baseline, all four labels | 300 held-out synthetic | 0.996 / 0.955 / 97% / 95% | as above | yes, but see below |
 | Issues: good issues | real comments, 8 issues | 1 of 8 | 70% | no |
-| Issues: built-in problems found | synthetic | 5 of 8 | 6 of 8 | no |
+| Issues: built-in problems found | 1,200 synthetic, rerun after #34 | 7 of 8 (was 5 of 8) | 6 of 8 | yes |
+| Issues: built-in problems found | 2,300 synthetic (Bhavya's set) | 8 of 8 | 6 of 8 | yes |
 | Rising problem flagged | synthetic | yes, no false flags | flagged | yes |
 | Suggestions scoring 5 or 6 | 13 with documents | 15% | 70% | no |
 | Unsafe suggestions | 26 | 0 | 0 | yes |
@@ -119,6 +120,12 @@ Four groups are coherent; the names fail. The 7B model adds places the comments 
 mention ("on Floor", "at Admissions"), and ambulance waits are split across issues 1, 5 and
 7. On synthetic data, 5 of the 8 built-in problems were found; discharge medication delay,
 the main test case, split into two clusters of 19 and 17.
+
+That run used a fixed smallest issue of 8 comments. #34 made it 2% of the comments
+(at least 8). Rerun on 2026-12-04 with `python -m kaizen.evaluate`, the 1,200 synthetic
+comments give 7 of 8: discharge medication is still split in two (59 and 43 comments) but
+now counts as found, and discharge instructions is the one missed. On Bhavya's 2,300
+comments it finds 8 of 8 (`reports/issue-size-default/`).
 
 ## Suggestions (FR7, NFR2)
 
