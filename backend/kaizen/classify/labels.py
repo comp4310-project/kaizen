@@ -90,7 +90,8 @@ STAGE_RULES = {
 URGENCY_RULES = {
     Urgency.LOW: "an inconvenience or minor problem with no harm; praise is always low",
     Urgency.MEDIUM: "the writer was distressed, care was delayed, or the problem will likely happen again unless someone looks at it",
-    Urgency.HIGH: "harm or a real risk of harm: medication error, fall, abuse, missed deterioration, unsafe discharge",
+    Urgency.HIGH: "harm or a real risk of harm: medication error, fall, abuse, missed deterioration, unsafe discharge, "
+    "or a long wait for an ambulance or for treatment while seriously ill",
 }
 
 CLOSE_CALLS = [
@@ -102,6 +103,8 @@ CLOSE_CALLS = [
     "Staff comments about other teams or handovers usually fall under communication or institutional_processes.",
     "If a comment covers several stages, choose the stage the main problem is in.",
     "Care before reaching hospital (waiting for an ambulance, care at the scene, the journey, handover at the ED door) is admissions. Use unclear only when the comment names no step of care at all.",
+    "A delay is high, not medium, when the comment says the person was seriously ill or getting worse while they waited "
+    "(chest pain, stroke signs, trouble breathing, heavy bleeding, left on the floor after a fall).",
     "When unsure between two urgency levels, choose the higher one.",
 ]
 
