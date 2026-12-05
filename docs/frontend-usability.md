@@ -117,7 +117,8 @@ the Categories group, and the confirmation announcement. Repeat the issue list a
 detail checks as `study-manager`, which is scoped to unit 4B. Record the browser and
 screen reader versions, observed speech and any blockers.
 
-Participant results and live screen reader speech checks are pending.
+The five questionnaire scores are summarized in the [team evaluation](evaluation/README.md#five-participant-questionnaires).
+Task observations and live screen reader speech checks remain pending.
 
 ## Changes after round 1
 

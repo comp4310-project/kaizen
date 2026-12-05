@@ -23,9 +23,12 @@ uses labelled form controls, table headings, keyboard-visible focus and status
 announcements for feedback such as completed downloads. The label editor groups its
 controls into one form with one Save and Cancel pair. Automated accessibility scans and
 keyboard walkthroughs are recorded in the [usability study guide](frontend-usability.md).
-The planned five-person study uses four tasks on a synthetic database, followed by the
-System Usability Scale questionnaire. The two earlier rounds used simulated participants.
-Report the five classmates' task outcomes and mean SUS when the human sessions are complete.
+Five participants submitted completed System Usability Scale questionnaires. Re-scoring
+all ten marked responses on each form gave a mean of 70.0 out of 100, compared with the
+P3 target of 68, and a median of 72.5. Scores ranged from 57.5 to 80.0. The sample is
+small. Task completion, navigation actions, time and the tested build were not recorded
+on the forms and remain unverified. The two earlier simulated rounds are reported
+separately in the [team evaluation](evaluation/README.md).
 
 ## 4.10 Challenges, limitations and future work
 
