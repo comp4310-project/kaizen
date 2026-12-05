@@ -105,6 +105,16 @@ With Haiku labelling and naming, the same pipeline gives 7 issues, such as "Ambu
 arrival delays for emergency calls" and "Long waiting times in emergency department". Names
 over 8 words are no longer cut off; the namer asks the model once for a shorter name (#68).
 
+**What is still weak.** Stage cannot be judged yet: the reference stage labels were made
+before #42 and are almost all "unclear", so two members are relabelling stage by hand, which
+will also be our first check against real people. On the real comments, 5 of the 7 issues
+are versions of the same ambulance delay problem, and P3 asks for the top 15 issues where
+this data gives only 7. Aansh and Hemanth are rating the 7 by hand. Grouping can also mix
+patient and staff comments: on the 1,200 synthetic set it did so in two clusters, which is
+why the Compare check missed there (see the comparison part below). The TF-IDF baseline
+scores 0.996 on synthetic data but 0.27 on real comments because it learns the templates,
+so only real-comment numbers should be used to judge labelling.
+
 ### Dashboard, comparison and review (Aansh)
 
 The React and TypeScript front end [35] gives quality improvement staff a ranked list of
