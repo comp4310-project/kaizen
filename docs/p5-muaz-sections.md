@@ -79,7 +79,7 @@ says.
 
 | Part of the gap | What Kaizen does | Evidence so far |
 |---|---|---|
-| Patient and staff side by side | The Compare page counts patient or family and staff comments by category, stage or unit, and marks problems only one group reports. Each count opens the comments behind it | On Bhavya's 2,300 synthetic comments, all three source checks pass. On the 1,200 synthetic comments, the staff-only and patient-only problems were not marked as one-group (0 of 1 each). The real comments are patient only, so this part is tested on synthetic data only |
+| Patient and staff side by side | The Compare page counts patient or family and staff comments by category, stage or unit, and marks problems only one group reports. Each count opens the comments behind it | On Bhavya's 2,300 synthetic comments, all three source checks pass. On the 1,200 synthetic comments, the planted staff-only and patient-only problems were not marked as one-group (0 of 1 each). The rule worked as written: issue grouping had mixed the sources, putting 48 patient or family comments into the staff handover cluster and 3 staff comments into the night noise one (#73). The real comments are patient only, so this part is tested on synthetic data only |
 | Where in the stay it happened | Every comment gets one HCAT stage of care. Issues show their main stage | On Bhavya's synthetic set, the baseline got 74% of stages right on 734 comments written from different seeds than its training data. On 150 real ambulance comments the local model scored 0.01, because the guide had no rule for care before hospital. We added the rule (#42), but the 150 reference labels were made under the old guide (148 of them "unclear"), so no model can be judged against them. Two members are relabelling stage by hand under the new rule. Until then we cannot compare with Koh et al. |
 | Cited, reviewed suggestions | Suggestions quote passages from 17 documents. A quote that is not word for word in its source throws the suggestion out, and a person decides on each one | Every kept quote passed the check and none were unsafe. With the local 7B model, simulated raters gave 15% a score of 5 or 6 against a 70% target. On the same 13 issues of the 2,300 synthetic comments, two of us rated 26 Kaizen suggestions: 58% scored 5 or 6 and citation support averaged 1.14 of 2 [confirm both were rated by hand without AI before submitting]. Suggestions from Claude Opus 5.5, the model P3 planned, are being rated the same way |
 
@@ -134,8 +134,8 @@ a rule that a long wait for an ambulance or for treatment is high urgency when t
 was seriously ill or getting worse while waiting (#67). We decided the rule before looking
 at which test comments were missed, and checked it on comments outside the test set first.
 
-**Results on 150 real comments.** The same 150 comments, labelled by simulated annotators,
-were used for every model. Haiku gives slightly different answers each run, so it was run
+**Results on 150 real comments.** The same 150 comments, labelled by simulated annotators
+(Claude Opus 5.5 and Claude Sonnet 5.5 personas), were used for every model. Haiku gives slightly different answers each run, so it was run
 three times.
 
 | | qwen2.5:7b | Claude Haiku 5.5 (after #67) | Target |
@@ -152,13 +152,17 @@ raters passed only 1 of 8. With Haiku labelling and naming, the same pipeline gi
 issues, such as "Ambulance arrival delays for emergency calls" and "Long waiting times in
 emergency department".
 
-**What is still weak.** The reference labels came from LLM personas, and we did not record
-which model ran them. If it was a Claude model, Haiku's agreement is likely too high. Stage
-cannot be judged until the hand relabel is done. On the real comments, 5 of the 7 issues are
+**What is still weak.** The reference labels came from Claude personas: Opus 5.5 for one
+annotator and the adjudicator, Sonnet 5.5 for the other. Haiku is a Claude model too, and a
+model tends to agree with its own family, so its scores above are probably higher than it
+would get against people. The hand stage relabel will be our first check against real
+people. Stage cannot be judged until it is done. On the real comments, 5 of the 7 issues are
 versions of the same ambulance delay problem, and P3 asks for the top 15 issues where this
-data gives only 7. Aansh and Hemanth are rating the 7 by hand. One name first came out cut
-off mid-phrase, because names over 8 words were simply cut; the namer now asks the model
-once for a shorter name (#68). The TF-IDF baseline scores 0.996 on synthetic data but 0.27 on real comments because
+data gives only 7. Aansh and Hemanth are rating the 7 by hand. Grouping can also mix patient
+and staff comments: on the 1,200 synthetic set it did so in two clusters, which is why the
+Compare check missed there (see 4.4). One name first came out cut off mid-phrase, because
+names over 8 words were simply cut; the namer now asks the model once for a shorter name
+(#68). The TF-IDF baseline scores 0.996 on synthetic data but 0.27 on real comments because
 it learns the templates, so only real-comment numbers should be used to judge labelling.
 
 ## 4.11 References (first draft, add yours)
