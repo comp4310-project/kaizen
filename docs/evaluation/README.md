@@ -1,9 +1,8 @@
 # Evaluation results
 
-Results against P3 Table 9, from runs in November 2026. Two things about how they were
-produced matter for reading every number below.
+Results against P3 Table 9 from the November evaluations and December follow-ups.
 
-**No human raters were used.** P3 planned two team members to label comments and rate
+**November reviews used simulated raters.** P3 planned two team members to label comments and rate
 issues and suggestions, and five classmates for the usability test. We changed that plan:
 every judgement that needed a person was made by a separate LLM agent given a persona and
 the same instructions a person would get (the labelling guide, the rating rubric, the four
@@ -12,7 +11,7 @@ persona ran on Claude Opus 5.5 or Claude Sonnet 5.5. Two personas from one model
 agree with each other more than two people would, so agreement figures here are likely too
 high. Human ratings by team members are being added in December and are reported apart.
 
-**No hosted model was used.** We had no Anthropic API key, so every LLM step ran on
+**November inference ran locally.** We had no Anthropic API key, so every LLM step ran on
 qwen2.5:7b through Ollama on a laptop GPU (RTX 4060, 8GB), switched in through LiteLLM as
 P3 section 5.2 allows. P3 planned Claude Haiku for labelling and Claude Opus for
 suggestions, which are far larger models. The LLM numbers are what a small local model does,
@@ -49,6 +48,7 @@ as the local-model result.
 | Unsafe suggestions | 26 | 0 | 0 | yes |
 | SUS, round 1 | 5 simulated participants | 64.0 | 68 | no |
 | SUS, round 2 after #30 | 5 new simulated participants, same profiles | 69.5 | 68 | yes |
+| SUS, human questionnaires | 5 participant forms | 70.0 | 68 | yes |
 | Processing time, no LLM | 1,000 synthetic comments | 9 s | 15 min | yes |
 | Processing time, local LLM labelling | 1,625 real comments | 28.5 min (17.5 per 1,000) | 15 min | no |
 | Processing time, Claude Haiku 5.5 labelling | 1,625 real comments | 3.1 min (1.9 per 1,000); 3.7 min with import and issues | 15 min | yes |
@@ -224,6 +224,16 @@ would remove ages over 89; PHIPA has no such list. Whether to add any of them is
 team to decide.
 
 ## Usability (NFR4)
+
+### Five participant questionnaires
+
+The five supplied human questionnaires gave a mean SUS of **70.0 out of 100**,
+meeting the target of 68. The median was 72.5 and the range was 57.5 to 80.0.
+We recalculated the totals from the marked answers on each form. The forms provide
+SUS responses only. Task outcomes, navigation counts, elapsed times and the tested
+revision remain unverified. Individual forms are kept outside the repository.
+
+### Earlier simulated sessions
 
 Five simulated participants did the four tasks in [frontend-usability.md](../frontend-usability.md)
 in the browser on a seeded study database: a QI analyst, a surgical nurse manager using
