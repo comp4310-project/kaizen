@@ -184,13 +184,19 @@ def test_planted_recovery_needs_purity_and_coverage() -> None:
     assert result == {"found": 1, "planted": 2, "rank_of": {"a": 1, "b": None}}
 
 
-def test_llm_names_are_trimmed_and_failures_fall_back_to_keywords() -> None:
+def test_llm_names_are_shortened_and_failures_fall_back_to_keywords() -> None:
     keywords = ["pharmacy", "discharge", "pharmacy order"]
     long_name = json.dumps({"name": "Discharge delayed while waiting for pharmacy to fill take home orders."})
-    fake = FakeCompletion(lambda _: reply(long_name))
+    short_name = json.dumps({"name": "Discharge delayed by pharmacy take-home orders"})
+    replies = iter([long_name, short_name])
+    fake = FakeCompletion(lambda _: reply(next(replies)))
     assert IssueNamer(completion=fake).name_issue(keywords, ["<PERSON> waited for pharmacy"]) == (
-        "Discharge delayed while waiting for pharmacy to fill"
+        "Discharge delayed by pharmacy take-home orders"
     )
+    assert len(fake.calls) == 2  # the long name went back once
+    retry = fake.calls[1]["messages"]
+    assert retry[2] == {"role": "assistant", "content": long_name}
+    assert "at most 8 words" in retry[3]["content"]
     call = fake.calls[0]
     assert json.loads(call["messages"][1]["content"]) == {"keywords": keywords, "comments": ["<PERSON> waited for pharmacy"]}
     assert call["model"] == "anthropic/claude-haiku-5-5"
@@ -212,6 +218,18 @@ def test_non_answers_are_recognised_by_text() -> None:
         assert is_non_answer(text), text
     for text in ["Nothing was explained to me", "No one came for 3 hours", "Waited too long", "Not really listened to"]:
         assert not is_non_answer(text), text
+
+
+def test_a_name_still_too_long_is_cut_without_a_dangling_word() -> None:
+    stubborn = json.dumps({"name": "Ambulance response times too long, insufficient staff and delays"})
+    fake = FakeCompletion(lambda _: reply(stubborn))
+    assert IssueNamer(completion=fake).name_issue(["ambulance"], []) == "Ambulance response times too long, insufficient staff"
+    assert len(fake.calls) == 2
+
+    from kaizen.issues.name import _tidy
+
+    assert _tidy("Patients left waiting on the floor for the ambulance to arrive") == "Patients left waiting on the floor"
+    assert _tidy("Call bells unanswered on night shift") == "Call bells unanswered on night shift"  # 6 words: untouched
 
 
 def test_llm_names_come_back_in_sentence_case() -> None:
