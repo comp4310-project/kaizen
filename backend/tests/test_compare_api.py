@@ -29,11 +29,11 @@ NOV = date(2026, 11, 1)
 
 
 def seed(app):
-    # Communication: both groups. Safety: staff only. Environment: patients only, all on 3A.
+    # Communication and safety: both groups. Quality: staff only. Environment: patients only.
     add(app, P, "4B", OCT, "discharge_and_transfers", ["communication"])
     add(app, P, "4B", NOV, "discharge_and_transfers", ["communication", "safety"])
     add(app, S, "4B", OCT, "care_on_the_ward", ["communication", "safety"])
-    add(app, S, "4B", NOV, "care_on_the_ward", ["safety"])
+    add(app, S, "4B", NOV, "care_on_the_ward", ["safety", "quality"])
     add(app, P, "3A", OCT, "care_on_the_ward", ["environment"])
     add(app, P, "3A", OCT, "care_on_the_ward", [])
 
@@ -51,6 +51,7 @@ def test_by_category_marks_one_sided_rows(app, client) -> None:
         "communication": (2, 1, None),
         "safety": (1, 2, None),
         "environment": (1, 0, "patient"),
+        "quality": (0, 1, "staff"),
     }
     with app.state.sessionmaker() as session:
         assert "view_compare" in session.scalars(select(ActivityLog.action)).all()
@@ -71,7 +72,7 @@ def test_filters(app, client) -> None:
     headers = login(client, "analyst")
     body = client.get("/compare", params={"unit": "4b", "date_from": "2026-10-15"}, headers=headers).json()
     assert body["unit"] == "4B"
-    assert rows(body) == {"communication": (1, 0, "patient"), "safety": (1, 1, None)}
+    assert rows(body) == {"communication": (1, 0, "patient"), "safety": (1, 1, None), "quality": (0, 1, "staff")}
     body = client.get("/compare", params={"by": "unit", "date_to": "2026-10-31"}, headers=headers).json()
     assert rows(body) == {"3A": (2, 0, "patient"), "4B": (1, 1, None)}
     bad = client.get("/compare", params={"date_from": "2026-11-02", "date_to": "2026-11-01"}, headers=headers)
