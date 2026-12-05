@@ -23,16 +23,31 @@ uses labelled form controls, table headings, keyboard-visible focus and status
 announcements for feedback such as completed downloads. The label editor groups its
 controls into one form with one Save and Cancel pair. Automated accessibility scans and
 keyboard walkthroughs are recorded in the [usability study guide](frontend-usability.md).
-The five-person study uses four tasks on a synthetic database and scores the System
-Usability Scale after the tasks. Add the observed task outcomes and mean SUS after the
-human sessions.
+The planned five-person study uses four tasks on a synthetic database, followed by the
+System Usability Scale questionnaire. The two earlier rounds used simulated participants.
+Report the five classmates' task outcomes and mean SUS when the human sessions are complete.
 
 ## 4.10 Challenges, limitations and future work
 
 The real evaluation dataset came from an ambulance service and contains patient and
 family feedback. We used synthetic staff comments to exercise the staff side of Compare.
-The report should distinguish those demonstrations from conclusions drawn from real
-feedback. Automatic issue labels and trends help reviewers decide where to look first.
+The Compare page marks a category, stage or unit as one-sided when the selected rows
+include comments from only one source group. The 1,200-comment evaluation also asks a
+separate question: do the clusters that best match the planted staff-only and patient-only
+topics preserve that source mix? On the rerun using the default minimum cluster size of
+20, handover had 48 patient/family and 85 staff comments in its best-matching cluster,
+while night noise had 105 patient/family and 3 staff comments. Both clusters correctly
+received a mixed-source result under the counting rule, but both failed to preserve the
+planted source pattern (0 of 1 each). All six planted topics reported by both sources
+remained unmarked. At the dashboard level, each category, stage and unit row in the
+unfiltered 1,200-comment run included both sources.
+
+The separate [2,300-comment run](../reports/issue-size-default/results.json) checked a
+different set of patterns. It recovered patient-only night noise (186 patient/family,
+0 staff), discharge medication delays reported by both groups (86 and 20), and a rising
+transport issue (94 and 70). That run did not include the staff-only handover check.
+
+Automatic issue labels and trends help reviewers decide where to look first.
 Timing, reporting volume and uneven participation can change those signals without a
 corresponding change in care quality. Future evaluation should include feedback from
 staff and patients across several care settings and check whether reviewers correctly
