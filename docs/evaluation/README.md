@@ -50,6 +50,7 @@ as the local-model result.
 | SUS, round 2 after #30 | 5 new simulated participants, same profiles | 69.5 | 68 | yes |
 | Processing time, no LLM | 1,000 synthetic comments | 9 s | 15 min | yes |
 | Processing time, local LLM labelling | 1,625 real comments | 28.5 min (17.5 per 1,000) | 15 min | no |
+| Processing time, Claude Haiku 5.5 labelling | 1,625 real comments | 3.1 min (1.9 per 1,000); 3.7 min with import and issues | 15 min | yes |
 
 `python -m kaizen.evaluate OUT_DIR` reruns the synthetic rows (#29). The real-comment rows
 need the FFT file from `backend/scripts/fetch_fft_comments.py` and the local model run.
@@ -131,6 +132,11 @@ stayed at 37 of 37, and overall urgency accuracy was 0.84 and 0.78 over two runs
 labelled `low`, which needs a look either way. On 300 real comments outside the test set,
 the number flagged high went from 19 to 27 (6% to 9%), so it does not flag everything. Only
 then was it run on the 150.
+
+Time on all 1,625 real comments, run the way the app runs (import with de-identification,
+then labelling in batches of 10 with 4 workers, then issue grouping with Haiku names): 10.5 s
+to import, 3.1 min to label (1.9 min per 1,000, no failed batches), 24 s to group and name,
+3.7 min in all, for $0.10. The qwen run took 28.5 min for the labelling alone.
 
 Two cautions. First, the gold labels came from LLM personas, and we did not record which
 model ran them. If it was a Claude model, Haiku agreeing with them is likely flattered,
