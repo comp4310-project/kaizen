@@ -2,7 +2,8 @@
 
 The LLM sees the issue's keywords and up to 10 of its most typical comments, all already
 de-identified (NFR1). Without an API key, or if the request fails, the name is built from
-the top keywords so a run never stops because of naming.
+the top keywords so a run never stops because of naming. A name over 8 words is sent back
+once for a shorter one, since cutting it at 8 words can leave it ending mid-phrase.
 """
 
 from __future__ import annotations
@@ -18,6 +19,8 @@ from kaizen.classify.llm import LabelError, effort_for, reply_text
 
 DEFAULT_MODEL = "anthropic/claude-haiku-5-5"
 MAX_WORDS = 8
+# Words a cut name must not end on, so it doesn't stop mid-phrase ("insufficient staff and").
+DANGLING = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "while", "with"}
 
 SYSTEM_PROMPT = """You name recurring problems found in written hospital feedback, for a
 quality-improvement team. You get the words that best describe one group of similar comments
@@ -55,8 +58,17 @@ def _sentence_word(word: str, first: bool) -> str:
     return word[:1].upper() + word[1:].lower() if first else word.lower()
 
 
+def _words(name: str) -> list[str]:
+    return name.strip().strip('."').split()
+
+
 def _tidy(name: str) -> str:
-    words = name.strip().strip('."').split()[:MAX_WORDS]
+    words = _words(name)
+    if len(words) > MAX_WORDS:
+        words = words[:MAX_WORDS]
+        while len(words) > 1 and (words[-1].lower().strip(",;:-") in DANGLING or words[-1] in {"-", "&"}):
+            words.pop()
+        words[-1] = words[-1].rstrip(",;:-")
     return " ".join(_sentence_word(w, i == 0) for i, w in enumerate(words))
 
 
@@ -72,20 +84,33 @@ class IssueNamer:
 
     def name_issue(self, keywords: Sequence[str], comments: Sequence[str]) -> str:
         content = json.dumps({"keywords": list(keywords), "comments": list(comments)}, ensure_ascii=False)
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": content}]
         try:
             # A wrong key or model name still raises, since every issue would fail the same way.
-            text = reply_text(
-                self.completion,
-                model=self.model,
-                max_tokens=2000,
-                messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": content}],
-                response_format={"type": "json_schema", "json_schema": {"name": "issue_name", "schema": SCHEMA, "strict": True}},
-                reasoning_effort=self.effort,
-            )
-            name = _tidy(_Name.model_validate_json(text).name)
+            text = self._ask(messages)
+            name = _Name.model_validate_json(text).name
+            if len(_words(name)) > MAX_WORDS:
+                messages += [
+                    {"role": "assistant", "content": text},
+                    {"role": "user", "content": f"That name has {len(_words(name))} words. Give one of at most {MAX_WORDS} words."},
+                ]
+                try:
+                    name = _Name.model_validate_json(self._ask(messages)).name
+                except (LabelError, ValidationError):
+                    pass  # keep the long name; _tidy shortens it
         except (LabelError, ValidationError):
             return keyword_name(keywords)
-        return name or keyword_name(keywords)
+        return _tidy(name) or keyword_name(keywords)
+
+    def _ask(self, messages: list[dict]) -> str:
+        return reply_text(
+            self.completion,
+            model=self.model,
+            max_tokens=2000,
+            messages=messages,
+            response_format={"type": "json_schema", "json_schema": {"name": "issue_name", "schema": SCHEMA, "strict": True}},
+            reasoning_effort=self.effort,
+        )
 
 
 class KeywordNamer:
