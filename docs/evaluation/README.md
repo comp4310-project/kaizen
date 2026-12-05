@@ -17,6 +17,11 @@ P3 section 5.2 allows. P3 planned Claude Haiku for labelling and Claude Opus for
 suggestions, which are far larger models. The LLM numbers are what a small local model does,
 not what the design can do.
 
+**Update, 2026-12-05: Claude models.** We got an API key and ran the models P3 planned on
+the same 150 real test comments: Claude Haiku 5.5 for labelling and Claude Opus 5.5 for
+suggestions. See [Claude models](#claude-models-2026-12-05). The qwen rows below are kept
+as the local-model result.
+
 ## Summary
 
 | Check (P3 Table 9) | Data | Result | Target | Met |
@@ -29,6 +34,10 @@ not what the design can do.
 | Category micro F1, local LLM | same | 0.37 | 0.70 | no |
 | Stage accuracy, local LLM | same | 0.01 | 65% | no |
 | Urgency: high comments flagged, local LLM | same, 10 high | 4 of 10 | 80% | no |
+| Sentiment macro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.92 to 0.93 | 0.75 | yes |
+| Category micro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.80 to 0.85 | 0.70 | yes |
+| Urgency: high comments flagged, Claude Haiku 5.5, after #67 | same, 3 runs | 8, 9, 9 of 10 | 80% | yes |
+| Stage accuracy, Claude Haiku 5.5 | same | waiting for new labels | 65% | not measured |
 | Baseline, trained on synthetic, all four labels | same | 0.27 / 0.24 / 0.09 / 0.10 | as above | no |
 | Baseline, all four labels | 300 held-out synthetic | 0.996 / 0.955 / 97% / 95% | as above | yes, but see below |
 | Issues: good issues | real comments, 8 issues | 1 of 8 | 70% | no |
@@ -93,6 +102,41 @@ The baseline's 0.996 on synthetic data and 0.27 on the real comments come from t
 model. Trained on synthetic templates, it learns the templates. This is the risk P3 section
 5.1 raised about reporting synthetic and public results separately, and the synthetic
 numbers should not be quoted on their own.
+
+## Claude models (2026-12-05)
+
+Same 150 comments, same simulated labels, same scoring, labelling prompt as on `main` after
+#42, batches of 10, Claude Haiku 5.5 at low effort. Haiku gives slightly different answers
+from run to run, so each prompt was run three times with nothing changed in between.
+
+| | qwen2.5:7b | Haiku, prompt before #67 | Haiku, prompt after #67 |
+|---|---|---|---|
+| Sentiment macro F1 | 0.67 | 0.89 to 0.94 | 0.92 to 0.93 |
+| Category micro F1 | 0.44 | 0.78 to 0.85 | 0.80 to 0.85 |
+| High urgency found (of 10) | 5 | 7, 8, 7 | 8, 9, 9 |
+| Comments flagged high | 7 | 7, 8, 7 | 8, 10, 9 |
+| Time for 150 | 14.7 min (laptop CPU) | 43 to 53 s | 58 to 61 s |
+| Cost for 150 | none | under $0.01 | under $0.01 |
+
+The qwen column is a rerun on Dec 5 with the current prompt, so it differs slightly from the
+earlier qwen numbers above.
+
+#67 adds one rule to the guide and prompt: a long wait for an ambulance or for treatment is
+`high` when the comment says the person was seriously ill or getting worse while they
+waited. It came from the same gap #42 fixed for stage (the guide only had hospital examples)
+and was decided before looking at which test comments Haiku missed. We checked it first on
+data that is not the test set: on 200 comments from the synthetic train split, high recall
+stayed at 37 of 37, and overall urgency accuracy was 0.84 and 0.78 over two runs before and
+0.74 and 0.775 after. Nearly all the misses in both are synthetic `medium` comments
+labelled `low`, which needs a look either way. On 300 real comments outside the test set,
+the number flagged high went from 19 to 27 (6% to 9%), so it does not flag everything. Only
+then was it run on the 150.
+
+Two cautions. First, the gold labels came from LLM personas, and we did not record which
+model ran them. If it was a Claude model, Haiku agreeing with them is likely flattered,
+because a model tends to agree with its own family. Second, stage is not reported: the gold
+stage labels were made under the guide before #42 and are almost all `unclear`. Two members
+are relabelling stage by hand under the current guide.
 
 ## Issues (FR4)
 

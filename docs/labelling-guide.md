@@ -98,7 +98,11 @@ because language models judge severity poorly (Koh et al. 2025).
 |---|---|
 | `low` | An inconvenience or a minor problem. No harm and no follow-up needed beyond the usual trend review. Praise is always `low`. |
 | `medium` | The writer was distressed, care was delayed, or a problem is likely to happen again unless someone looks at it. |
-| `high` | Harm, or a real risk of harm: a medication error, a fall, abuse, a missed deterioration, an unsafe discharge. Someone should look at it within a day. |
+| `high` | Harm, or a real risk of harm: a medication error, a fall, abuse, a missed deterioration, an unsafe discharge, or a long wait for an ambulance or for treatment while seriously ill. Someone should look at it within a day. |
+
+A delay is `high`, not `medium`, when the comment says the person was seriously ill or getting
+worse while they waited: chest pain, signs of a stroke, trouble breathing, heavy bleeding, or
+left on the floor after a fall. Otherwise a delay is `medium`.
 
 When unsure between two levels, choose the higher one. Missing an urgent comment costs more
 than a false alarm, and a person reviews it either way.
@@ -106,6 +110,7 @@ than a false alarm, and a person reviews it either way.
 - "The food was cold." `low`
 - "We waited six hours with no update and my father was in pain." `medium`
 - "He was discharged still confused and fell at home the same night." `high`
+- "Mum lay on the kitchen floor for five hours waiting for the ambulance." `high`
 
 ## Process
 
