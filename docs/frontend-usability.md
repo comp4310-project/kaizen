@@ -88,6 +88,25 @@ the individual forms out of the repository.
 | P4 | | | |
 | P5 | | | |
 
+### Score the study
+
+From the repository root, create a blank CSV outside the tracked files and enter one row
+per completed form. Use participant codes in the `participant` column, 1 to 5 in
+`sus1` through `sus10`, the outcome words above in `task1` through `task4`, and the
+number of Task 1 navigation actions in `task1_actions`.
+
+```sh
+mkdir -p work
+PYTHONPATH=backend python -m kaizen.evaluation.sus template > work/sus-responses.csv
+PYTHONPATH=backend python -m kaizen.evaluation.sus score work/sus-responses.csv > work/sus-summary.json
+```
+
+Run the second command after entering the responses. Copy the aggregate mean, task
+counts and navigation counts into the report. Keep the individual forms and session notes
+private. The scorer reports the observed mean for a partial set but leaves the target
+unmeasured until at least five complete forms are entered. Use the participant recruitment
+and session protocol above to establish who actually took part.
+
 ## Screen reader check
 
 Use the same fixture with Windows Narrator or NVDA. From Issues, navigate by headings,
