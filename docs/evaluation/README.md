@@ -7,9 +7,10 @@ produced matter for reading every number below.
 issues and suggestions, and five classmates for the usability test. We changed that plan:
 every judgement that needed a person was made by a separate LLM agent given a persona and
 the same instructions a person would get (the labelling guide, the rating rubric, the four
-usability tasks). They are reported as simulated annotators, raters and participants. Two
-personas built on the same underlying model agree with each other more than two people
-would, so agreement figures here are likely too high.
+usability tasks). They are reported as simulated annotators, raters and participants. Every
+persona ran on Claude Opus 5.5 or Claude Sonnet 5.5. Two personas from one model family
+agree with each other more than two people would, so agreement figures here are likely too
+high. Human ratings by team members are being added in December and are reported apart.
 
 **No hosted model was used.** We had no Anthropic API key, so every LLM step ran on
 qwen2.5:7b through Ollama on a laptop GPU (RTX 4060, 8GB), switched in through LiteLLM as
@@ -138,9 +139,10 @@ then labelling in batches of 10 with 4 workers, then issue grouping with Haiku n
 to import, 3.1 min to label (1.9 min per 1,000, no failed batches), 24 s to group and name,
 3.7 min in all, for $0.10. The qwen run took 28.5 min for the labelling alone.
 
-Two cautions. First, the gold labels came from LLM personas, and we did not record which
-model ran them. If it was a Claude model, Haiku agreeing with them is likely flattered,
-because a model tends to agree with its own family. Second, stage is not reported: the gold
+Two cautions. First, the gold labels came from LLM personas, all of them Claude models:
+annotator 1 and the adjudicator ran on Claude Opus 5.5 and annotator 2 on Claude Sonnet 5.5
+(see #72). Haiku agreeing with them is therefore likely flattered, because a model tends to
+agree with its own family. Second, stage is not reported: the gold
 stage labels were made under the guide before #42 and are almost all `unclear`. Two members
 are relabelling stage by hand under the current guide.
 
