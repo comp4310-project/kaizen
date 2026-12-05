@@ -149,15 +149,16 @@ Before the urgency rule, Haiku found 7, 8 and 7 of the 10. The whole run cost un
 On the issue side, the local model's run on the real comments gave 8 issues, and its names
 often added places the comments never mention ("Long Wait Times on Floor"), so simulated
 raters passed only 1 of 8. With Haiku labelling and naming, the same pipeline gives 7
-issues, such as "Ambulance response delays after 999 call" and "Long waiting times in
+issues, such as "Ambulance arrival delays for emergency calls" and "Long waiting times in
 emergency department".
 
 **What is still weak.** The reference labels came from LLM personas, and we did not record
 which model ran them. If it was a Claude model, Haiku's agreement is likely too high. Stage
 cannot be judged until the hand relabel is done. On the real comments, 5 of the 7 issues are
-versions of the same ambulance delay problem, one name is cut off mid-phrase, and P3 asks
-for the top 15 issues where this data gives only 7. Aansh and Hemanth are rating the 7 by
-hand. The TF-IDF baseline scores 0.996 on synthetic data but 0.27 on real comments because
+versions of the same ambulance delay problem, and P3 asks for the top 15 issues where this
+data gives only 7. Aansh and Hemanth are rating the 7 by hand. One name first came out cut
+off mid-phrase, because names over 8 words were simply cut; the namer now asks the model
+once for a shorter name (#68). The TF-IDF baseline scores 0.996 on synthetic data but 0.27 on real comments because
 it learns the templates, so only real-comment numbers should be used to judge labelling.
 
 ## 4.11 References (first draft, add yours)
