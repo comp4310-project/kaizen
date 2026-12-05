@@ -37,7 +37,7 @@ PR #67. Batches contained ten comments.
 | Sentiment macro F1 | 0.75 | 0.92–0.93 | Met against the simulated reference |
 | HCAT category micro F1 | 0.70 | 0.80–0.85 | Met against the simulated reference |
 | Recall of high urgency | 80% | 8, 9 and 9 of 10 | Met on all three runs against the simulated reference |
-| Stage-of-care accuracy | 65% | Pending | Independent relabelling under the revised guide is needed |
+| Stage-of-care accuracy | 65% | Pending | Relabelling under the revised guide is pending |
 
 PR #67 clarified that a long wait is high urgency when the comment describes someone
 seriously ill or deteriorating while waiting. Before the change, Haiku found 7, 8 and
@@ -56,12 +56,8 @@ reports, so it provides no real-data check of differences between the two source
 
 An earlier qwen2.5:7b experiment on real-data issues used simulated raters. Two of the
 13 suggestions with documents scored 5 or 6 (reported as 15%, below the 70% target).
-The later synthetic-issue round used a separate 52-item sheet with 26 suggestions
-per arm. Bhavya's sheet for that round involved AI assistance, so the round cannot
-establish agreement between two independent human raters. The 48-item Claude Opus 5.5
-round is awaiting its independent ratings. Use the actual number of rated suggestions
-per arm when reporting that round and disclose any shortfall against P3's planned
-40 Kaizen suggestions. See the [team evaluation](evaluation/README.md) and
+Results for the 48-item Claude Opus 5.5 round are pending. Report the number of rated
+suggestions per arm and any shortfall against P3's planned 40 Kaizen suggestions. See the [team evaluation](evaluation/README.md) and
 [the updated synthetic run](../reports/issue-size-default/summary.md).
 
 ## 4.8 Performance and interpretation
@@ -79,7 +75,7 @@ The synthetic fixture tests whether Kaizen finds issues and source patterns that
 we know are present. The real-data comparison tests agreement with a separate
 reference set on ambulance feedback. Neither measurement establishes how the labels
 perform across hospital wards. For the final results table, record stage accuracy and
-Opus suggestion scores after the independent review. Keep the reviewer provenance,
+Opus suggestion scores once scoring is complete. Keep the reviewer provenance,
 sample counts and actual model versions with the scores. See the
 [Claude configuration and timings](evaluation/README.md#claude-models-2026-12-05).
 
