@@ -80,8 +80,8 @@ says.
 | Part of the gap | What Kaizen does | Evidence so far |
 |---|---|---|
 | Patient and staff side by side | The Compare page counts patient or family and staff comments by category, stage or unit, and marks problems only one group reports. Each count opens the comments behind it | On Bhavya's 2,300 synthetic comments, all three source checks pass. On the 1,200 synthetic comments, the staff-only and patient-only problems were not marked as one-group (0 of 1 each). The real comments are patient only, so this part is tested on synthetic data only |
-| Where in the stay it happened | Every comment gets one HCAT stage of care. Issues show their main stage | On Bhavya's synthetic set, the baseline got 74% of stages right on 734 comments written from different seeds than its training data. On 150 real ambulance comments it was 0.01, because the guide had no rule for care before hospital. We added the rule (#42) but have not measured it again yet, so we cannot compare with Koh et al. |
-| Cited, reviewed suggestions | Suggestions quote passages from 17 documents. A quote that is not word for word in its source throws the suggestion out, and a person decides on each one | Every kept quote passed the check and 0 of 26 suggestions were unsafe. But citation support averaged 0.61 of 2 and only 15% scored 5 or 6 against a 70% target (simulated raters, local 7B model) |
+| Where in the stay it happened | Every comment gets one HCAT stage of care. Issues show their main stage | On Bhavya's synthetic set, the baseline got 74% of stages right on 734 comments written from different seeds than its training data. On 150 real ambulance comments the local model scored 0.01, because the guide had no rule for care before hospital. We added the rule (#42), but the 150 reference labels were made under the old guide (148 of them "unclear"), so no model can be judged against them. Two members are relabelling stage by hand under the new rule. Until then we cannot compare with Koh et al. |
+| Cited, reviewed suggestions | Suggestions quote passages from 17 documents. A quote that is not word for word in its source throws the suggestion out, and a person decides on each one | Every kept quote passed the check and none were unsafe. With the local 7B model, simulated raters gave 15% a score of 5 or 6 against a 70% target. On the same 13 issues of the 2,300 synthetic comments, two of us rated 26 Kaizen suggestions: 58% scored 5 or 6 and citation support averaged 1.14 of 2 [confirm both were rated by hand without AI before submitting]. Suggestions from Claude Opus 5.5, the model P3 planned, are being rated the same way |
 
 Compared with the research studies, Kaizen covers more than one step and is evaluated
 against stated targets. Compared with the commercial systems, its methods, data, code and
@@ -103,7 +103,9 @@ HCAT categories, one stage of care and an urgency. The labelling guide
 (`docs/labelling-guide.md`) defines each value with examples and close calls, and the same
 text is the model's instructions, so people and the model follow one set of rules. Comments
 go to the model in batches of 10 through LiteLLM, so changing the model is one setting. We
-ran qwen2.5:7b on a laptop through Ollama because we had no API budget. The reply must match
+first ran qwen2.5:7b on a laptop through Ollama because we had no API key. Once we had one,
+we ran Claude Haiku 5.5, the model P3 planned, on the same test comments by changing only
+that setting. The reply must match
 a fixed JSON schema and is checked again before saving; a bad reply is retried, not guessed.
 Labels are saved as "suggested" with the model name and a prompt version, and only count
 once a person confirms or corrects them. The model's first answer is kept, so we can measure
@@ -119,21 +121,44 @@ steps as BERTopic [20] without its large PyTorch install. Issues are ranked by s
 rising when it has at least 3 comments in the last 7 days and at least twice its earlier
 weekly average (`backend/kaizen/issues/`).
 
-**Two fixes found by evaluation.** First, the smallest issue size was fixed at 8 comments,
+**Three fixes found by evaluation.** First, the smallest issue size was fixed at 8 comments,
 so 2,300 comments split into 121 small issues and none of the 8 built-in problems were
 found. We made the minimum 2% of the comments (at least 8), chosen on a separate
 1,200-comment set, and it now finds 8 of 8 on the 2,300 set and 7 of 8 on the 1,200 set
 (#34, #65). Second, stage accuracy on the real ambulance comments was 0.01. The guide
 defined stage as a step in the hospital stay and said nothing about care before hospital,
 so the reference labels said "unclear" while the model said "admissions". We added a rule
-that care before reaching hospital counts as admissions, with a test (#42).
+that care before reaching hospital counts as admissions, with a test (#42). Third, the
+urgency rules had the same gap: their examples were all from inside the hospital. We added
+a rule that a long wait for an ambulance or for treatment is high urgency when the person
+was seriously ill or getting worse while waiting (#67). We decided the rule before looking
+at which test comments were missed, and checked it on comments outside the test set first.
 
-**What is still weak.** With the 7B model on real comments, category micro F1 is 0.37 and
-only 1 of 8 issues passed the issue quality check, mostly because of vague or wrong names
-(4 of 8 were coherent groups). The baseline scores 0.996 on synthetic data but 0.27 on real
-comments because it learns the templates, so only real-comment numbers should be used to
-judge labelling. Labelling 1,000 real comments takes about 17.5 minutes on the laptop,
-over the 15 minute target.
+**Results on 150 real comments.** The same 150 comments, labelled by simulated annotators,
+were used for every model. Haiku gives slightly different answers each run, so it was run
+three times.
+
+| | qwen2.5:7b | Claude Haiku 5.5 (after #67) | Target |
+|---|---|---|---|
+| Sentiment macro F1 | 0.67 | 0.92 to 0.93 | 0.75 |
+| Category micro F1 | 0.44 | 0.80 to 0.85 | 0.70 |
+| High urgency found | 5 of 10 | 8, 9 and 9 of 10 | 80% |
+| Time to label 1,625 comments | 28.5 min | 3.1 min | 15 min |
+
+Before the urgency rule, Haiku found 7, 8 and 7 of the 10. The whole run cost under $1.
+On the issue side, the local model's run on the real comments gave 8 issues, and its names
+often added places the comments never mention ("Long Wait Times on Floor"), so simulated
+raters passed only 1 of 8. With Haiku labelling and naming, the same pipeline gives 7
+issues, such as "Ambulance response delays after 999 call" and "Long waiting times in
+emergency department".
+
+**What is still weak.** The reference labels came from LLM personas, and we did not record
+which model ran them. If it was a Claude model, Haiku's agreement is likely too high. Stage
+cannot be judged until the hand relabel is done. On the real comments, 5 of the 7 issues are
+versions of the same ambulance delay problem, one name is cut off mid-phrase, and P3 asks
+for the top 15 issues where this data gives only 7. Aansh and Hemanth are rating the 7 by
+hand. The TF-IDF baseline scores 0.996 on synthetic data but 0.27 on real comments because
+it learns the templates, so only real-comment numbers should be used to judge labelling.
 
 ## 4.11 References (first draft, add yours)
 
