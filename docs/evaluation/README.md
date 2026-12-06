@@ -37,21 +37,28 @@ as the local-model result.
 | Sentiment macro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.92 to 0.93 | 0.75 | yes |
 | Category micro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.80 to 0.85 | 0.70 | yes |
 | Urgency: high comments flagged, Claude Haiku 5.5, after #67 | same, 3 runs | 8, 9, 9 of 10 | 80% | yes |
-| Stage accuracy, Claude Haiku 5.5 | same | waiting for new labels | 65% | not measured |
+| Stage accuracy, Claude Haiku 5.5 | same, relabelled by 2 members | waiting for 21 disagreements to be settled | 65% | not measured |
+| Stage labels: agreement between 2 members | 150 real comments, current guide | 129 of 150 (86%), Cohen's kappa 0.74 | none set | n/a |
 | Baseline, trained on synthetic, all four labels | same | 0.27 / 0.24 / 0.09 / 0.10 | as above | no |
 | Baseline, all four labels | 300 held-out synthetic | 0.996 / 0.955 / 97% / 95% | as above | yes, but see below |
-| Issues: good issues | real comments, 8 issues | 1 of 8 | 70% | no |
+| Issues: good issues, simulated raters, local model | real comments, 8 issues | 1 of 8 | 70% | no |
+| Issues: good issues, 1 member, run 2 | real comments, 6 full samples | 1 of 6 | 70% | no |
+| Issues: good issues, 2 members, run 3 after #80 | real comments, 10 full samples | 4 of 10 (40%) | 70% | no |
+| Issues: good issues, 2 members, run 4 after #82 | real comments, 7 full samples | 6 of 7 (86%) | 70% | yes for these 7; P3 asks for 15 |
 | Issues: built-in problems found | 1,200 synthetic, rerun after #34 | 7 of 8 (was 5 of 8) | 6 of 8 | yes |
-| Issues: built-in problems found | 2,300 synthetic (Bhavya's set) | 8 of 8 | 6 of 8 | yes |
+| Issues: built-in problems found | 2,300 synthetic (Bhavya's set) | 8 of 8, also with the fit check (#82) | 6 of 8 | yes |
+| Issues: built-in problems found, with the fit check (#82) | 1,200 synthetic, problem comments only | 5 of 8 (6 of 8 without it) | 6 of 8 | no |
 | Rising problem flagged | synthetic | yes, no false flags | flagged | yes |
-| Suggestions scoring 5 or 6 | 13 with documents | 15% | 70% | no |
-| Unsafe suggestions | 26 | 0 | 0 | yes |
+| Suggestions scoring 5 or 6, local model, simulated raters | 13 with documents | 15% | 70% | no |
+| Suggestions scoring 5 or 6, local model, 2 members | 13 with documents | 58% | 70% | no |
+| Suggestions scoring 5 or 6, Claude Opus 5.5, 2 members | 24 with documents | 75% | 70% | yes |
+| Unsafe suggestions | 26 (local model) and 48 (Claude Opus 5.5) | 0 and 0 | 0 | yes |
 | SUS, round 1 | 5 simulated participants | 64.0 | 68 | no |
 | SUS, round 2 after #30 | 5 new simulated participants, same profiles | 69.5 | 68 | yes |
 | SUS, human questionnaires | 5 participant forms | 70.0 | 68 | yes |
 | Processing time, no LLM | 1,000 synthetic comments | 9 s | 15 min | yes |
 | Processing time, local LLM labelling | 1,625 real comments | 28.5 min (17.5 per 1,000) | 15 min | no |
-| Processing time, Claude Haiku 5.5 labelling | 1,625 real comments | 3.1 min (1.9 per 1,000); 3.7 min with import and issues | 15 min | yes |
+| Processing time, Claude Haiku 5.5 labelling | 1,625 real comments | 3.1 min (1.9 per 1,000); 3.7 min with import and issues, about 4.9 min after #82 | 15 min | yes |
 
 `python -m kaizen.evaluate OUT_DIR` reruns the synthetic rows (#29). The real-comment rows
 need the FFT file from `backend/scripts/fetch_fft_comments.py` and the local model run.
@@ -143,8 +150,10 @@ Two cautions. First, the gold labels came from LLM personas, all of them Claude 
 annotator 1 and the adjudicator ran on Claude Opus 5.5 and annotator 2 on Claude Sonnet 5.5
 (see #72). Haiku agreeing with them is therefore likely flattered, because a model tends to
 agree with its own family. Second, stage is not reported: the gold
-stage labels were made under the guide before #42 and are almost all `unclear`. Two members
-are relabelling stage by hand under the current guide.
+stage labels were made under the guide before #42 and are almost all `unclear`. Hemanth and
+Bhavya relabelled all 150 by hand under the current guide and agreed on 129 (86%, Cohen's
+kappa 0.74). Once the 21 disagreements are settled, stage accuracy is scored against those
+labels.
 
 ## Issues (FR4)
 
@@ -179,6 +188,29 @@ comments give 7 of 8: discharge medication is still split in two (59 and 43 comm
 now counts as found, and discharge instructions is the one missed. On Bhavya's 2,300
 comments it finds 8 of 8 (`reports/issue-size-default/`).
 
+### Rated by team members (December)
+
+Aansh and Hemanth rated the real issues by hand with P3's rule: 10 random comments per issue,
+each marked as about the shared problem or not, then whether the name names it specifically.
+An issue is good when both find 8 of 10 about one problem and both call the name specific.
+Each run used the same Haiku labels; only grouping and naming changed.
+
+| Run | Change | Issues | Full samples | Good |
+|---|---|---|---|---|
+| 2 | Haiku names (#68) | 7 | 6 | 1 of 6, rated by Aansh only |
+| 3 | Leaf clusters, core filter, names may not add places (#80) | 10 | 10 | 4 of 10 (40%) |
+| 4 | Fit check after naming, Sonnet names (#82) | 9 | 7 | 6 of 7 (86%) |
+
+In run 2 the largest group held 142 loosely related ambulance comments, and two clean groups
+had names with places the comments do not mention. In run 3, three groups mixed in a nearby
+problem (call handling with hold times, paramedic manner with 999 operators) and two had
+vague names. Each change was chosen on the synthetic sets before the next run was rated, and
+the run's output was rated as it came, with no reruns picked. In run 4 the raters agreed on
+81 of 85 comments. Only 7 issues had the 10 comments a full sample needs, where P3 asks for
+the top 15, so the 86% is a partial result. Hemanth noted that issues 1, 3, 4 and 7 are all
+the ambulance wait split four ways, which is the next thing to fix. The fit check also leaves
+more comments as outliers: 236 of 366 in run 4, against 121 of 366 in run 2.
+
 ## Suggestions (FR7, NFR2)
 
 26 suggestions drafted for the first real-data issues, half with the documents and half by
@@ -196,6 +228,24 @@ the change. The check proves a quote is real, not that it is relevant. These sug
 were drafted for the issues before #27, most of which were non-answer clusters, which pulls
 relevance down. Rater agreement (weighted kappa): relevance 0.76, actionability 0.37,
 citation support 0.58.
+
+### Rated by team members (December)
+
+Muaz and Bhavya rated the same 26 local-model suggestions by hand: 58% of Kaizen's scored
+5 or 6 and citation support averaged 1.14 of 2. We then drafted suggestions for the same 13
+issues with Claude Opus 5.5, the model P3 planned: 24 with documents (one more was thrown out
+by the citation check) and 24 from the same model with none, shuffled and rated blind.
+
+| | Relevance | Actionability | Citation support | Unsafe |
+|---|---|---|---|---|
+| With documents (24) | 1.73 | 2.00 | 1.40 | 0 |
+| Without documents (24) | 1.79 | 2.00 | n/a | 0 |
+
+75% of the suggestions with documents scored 5 or 6, so the target is met. Exact agreement
+between the two raters was 77% on relevance (weighted kappa 0.41), 100% on actionability,
+71% on citation support (kappa 0.42) and 100% on unsafe. The suggestions without documents
+were just as relevant and actionable, so with a model this size the documents add a checkable
+source for each change, not better ideas.
 
 ## De-identification (FR2)
 
@@ -283,6 +333,12 @@ and scored 47.5. A sample of five personas from one model family is small and pr
 generous, so 69.5 is a sign the fixes helped, not proof the target is met with real users.
 
 ## What these results say
+
+**Update after the December ratings.** With the Claude models, labelling, suggestions and
+issue grouping meet their targets, issues only on a partial sample of 7. Two members' hand
+ratings back this up for suggestions (75%) and issues (run 4, 86%). Stage still needs the
+settled relabel. The main weak point left is that this data has one dominant problem, the
+ambulance wait, and Kaizen splits it into several issues.
 
 Grouping and the dashboard work: the top real issue, ambulance arrival delays, is coherent
 and correctly named, and participants reached its comments in one click. The weak parts are
