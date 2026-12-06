@@ -1,6 +1,6 @@
 """Gives each issue a short name (FR4), with an LLM through LiteLLM or from its keywords.
 
-The LLM sees the issue's keywords, up to 10 of its most typical comments, all already
+The LLM (Claude Sonnet by default) sees the issue's keywords, up to 20 of its most typical comments, all already
 de-identified (NFR1), and the names given so far to higher-ranked issues so names don't repeat. Without an API key, or if the request fails, the name is built from
 the top keywords so a run never stops because of naming. A name over 8 words is sent back
 once for a shorter one, since cutting it at 8 words can leave it ending mid-phrase.
@@ -17,10 +17,13 @@ from pydantic import BaseModel, ValidationError
 
 from kaizen.classify.llm import LabelError, effort_for, reply_text
 
-DEFAULT_MODEL = "anthropic/claude-haiku-5-5"
+DEFAULT_MODEL = "anthropic/claude-sonnet-5-5"
 MAX_WORDS = 8
 # Words a cut name must not end on, so it doesn't stop mid-phrase ("insufficient staff and").
-DANGLING = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "while", "with"}
+DANGLING = {
+    "a", "about", "after", "an", "and", "as", "at", "because", "before", "by", "despite", "during", "for",
+    "from", "in", "into", "of", "on", "or", "than", "the", "to", "while", "with", "without",
+}
 
 SYSTEM_PROMPT = """You name recurring problems found in written hospital feedback, for a
 quality-improvement team. You get the words that best describe one group of similar comments
@@ -34,7 +37,8 @@ Bad: "Bad experience", "Patient complaints", "Communication issues".
 
 Name the problem that most of the comments share, not one that only a few mention. Use only
 places, services and steps that the comments themselves name. If they don't say where it
-happened, leave the place out rather than guess one.
+happened, leave the place out rather than guess one. Before you answer, check that most of
+the comments would fit under the name, and leave out any detail only a few of them mention.
 You may also get the names already given to other issues. Make this name say what sets this
 group apart from them, so no two issues read the same.
 If the comments are mostly praise, name what is being praised."""

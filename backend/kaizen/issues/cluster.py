@@ -67,7 +67,7 @@ def find_clusters(
     min_cluster_size: int = 8,
     seed: int = 42,
     n_keywords: int = 8,
-    n_representatives: int = 10,
+    n_representatives: int = 20,
     core_similarity: float | None = CORE_SIMILARITY,
 ) -> tuple[list[Cluster], list[int]]:
     """Returns the clusters, largest first, and the positions of the outliers."""

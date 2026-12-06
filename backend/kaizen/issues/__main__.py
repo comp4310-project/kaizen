@@ -3,7 +3,10 @@
 Group the saved, labelled comments into ranked issues. Names come from the LLM (Claude by
 default, needs ANTHROPIC_API_KEY); --keyword-names skips the LLM and names issues from keywords:
 
-    python -m kaizen.issues build [--min-size N] [--keyword-names]
+    python -m kaizen.issues build [--min-size N] [--keyword-names] [--no-fit-check]
+
+After naming, an LLM checks each issue's comments against its name and drops those that
+don't fit (--no-fit-check skips this).
 
 Write the rating sheet for the newest run (P3 Table 9):
 
@@ -32,9 +35,12 @@ def _build(args) -> None:
     from kaizen.issues.embed import SentenceEmbedder
     from kaizen.issues.name import IssueNamer, KeywordNamer
 
+    from kaizen.issues.fit import FitChecker
+
     namer = KeywordNamer() if args.keyword_names else IssueNamer()
+    checker = None if args.keyword_names or args.no_fit_check else FitChecker()
     with make_sessionmaker(make_engine())() as session:
-        run = build_issues(session, SentenceEmbedder(), namer, min_cluster_size=args.min_size)
+        run = build_issues(session, SentenceEmbedder(), namer, min_cluster_size=args.min_size, checker=checker)
         print(f"run {run.id}: {run.comments_used} comments, {run.outliers} outliers, smallest issue {run.min_cluster_size}")
         from sqlalchemy import select
 
@@ -94,6 +100,7 @@ def main() -> None:
     build = sub.add_parser("build", help="group labelled comments into ranked issues")
     build.add_argument("--min-size", type=int, help="smallest group that counts as an issue (default: 2%% of the comments, at least 8)")
     build.add_argument("--keyword-names", action="store_true", help="name issues from keywords, without the LLM")
+    build.add_argument("--no-fit-check", action="store_true", help="keep every grouped comment, without the LLM fit check")
     build.set_defaults(func=_build)
 
     sheet = sub.add_parser("rating-sheet", help="CSV of top issues for two members to rate")

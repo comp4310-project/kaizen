@@ -19,6 +19,7 @@ from kaizen.db import ActivityLog, Comment, CommentLabel, Issue, IssueComment, I
 from kaizen.issues.embed import Embedder
 from kaizen.issues.pipeline import default_min_size, find_issues
 from kaizen.issues.rank import IssueComment as RankInput
+from kaizen.issues.rank import issue_stats
 
 
 # Whole-comment answers that say nothing about the service, as they appear in the FFT data.
@@ -65,6 +66,7 @@ def build_issues(
     min_cluster_size: int | None = None,
     seed: int = 42,
     user_id: int | None = None,
+    checker=None,
 ) -> IssueRun:
     ids, texts, comments = load(session)
     # None means the default: 2% of the comments being grouped, at least 8.
@@ -72,23 +74,42 @@ def build_issues(
     vectors = embedder.embed(texts) if texts else None
     found, outliers = find_issues(texts, comments, vectors, min_cluster_size, seed) if texts else ([], [])
 
+    # Name each issue, then (with a checker) keep only the comments that fit its name. An issue
+    # where fewer than half fit is not really about its name, so it is dropped and its comments
+    # become outliers.
+    as_of = max((c.feedback_date for c in comments), default=None)
+    names: list[str] = []
+    kept = []
+    for item in found:
+        cluster = item.cluster
+        name = namer.name_issue(cluster.keywords, [texts[i] for i in cluster.representatives], names)
+        names.append(name)
+        if checker is not None:
+            fits = checker.keep(name, [texts[i] for i in cluster.members])
+            members = [cluster.members[j] for j in fits]
+            if not members or len(members) < len(cluster.members) / 2:
+                continue
+            cluster.members = members
+            cluster.representatives = [i for i in cluster.representatives if i in set(members)]
+            item.stats = issue_stats([comments[i] for i in members], as_of)
+        kept.append((name, item))
+    kept.sort(key=lambda k: (-k[1].stats.score, -k[1].stats.size, k[1].cluster.members[0]))
+    grouped = sum(len(item.cluster.members) for _, item in kept)
+
     run = IssueRun(
         embedder=embedder.name,
-        namer=namer.name,
+        namer=namer.name if checker is None else f"{namer.name} + fit check"[:64],
         min_cluster_size=min_cluster_size,
         comments_used=len(texts),
-        outliers=len(outliers),
-        as_of=max((c.feedback_date for c in comments), default=None),
+        outliers=len(texts) - grouped,
+        as_of=as_of,
         created_by=user_id,
     )
     session.add(run)
     session.flush()
 
-    names: list[str] = []
-    for rank, item in enumerate(found, start=1):
+    for rank, (name, item) in enumerate(kept, start=1):
         cluster, stats = item.cluster, item.stats
-        name = namer.name_issue(cluster.keywords, [texts[i] for i in cluster.representatives], names)
-        names.append(name)
         issue = Issue(
             run_id=run.id,
             rank=rank,
@@ -118,7 +139,7 @@ def build_issues(
             action="build_issues",
             entity_type="issue_run",
             entity_id=run.id,
-            detail={"issues": len(found), "comments_used": len(texts), "outliers": len(outliers)},
+            detail={"issues": len(kept), "comments_used": len(texts), "outliers": run.outliers},
         )
     )
     session.commit()

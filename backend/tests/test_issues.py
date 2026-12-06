@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import kaizen.classify  # noqa: F401  (must load before litellm, see its __init__)
 import litellm
 import numpy as np
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from kaizen.db import ActivityLog, Channel, Comment, CommentLabel, ImportBatch, Issue, IssueComment, Source
 from kaizen.issues.build import build_issues
@@ -207,7 +207,7 @@ def test_llm_names_are_shortened_and_failures_fall_back_to_keywords() -> None:
     assert "at most 8 words" in retry[3]["content"]
     call = fake.calls[0]
     assert json.loads(call["messages"][1]["content"]) == {"keywords": keywords, "comments": ["<PERSON> waited for pharmacy"]}
-    assert call["model"] == "anthropic/claude-haiku-5-5"
+    assert call["model"] == "anthropic/claude-sonnet-5-5"
     assert call["response_format"]["json_schema"]["schema"]["required"] == ["name"]
 
     fallback = "Pharmacy, discharge"
@@ -256,3 +256,49 @@ def test_names_already_given_are_sent_so_names_differ() -> None:
     sent = json.loads(fake.calls[0]["messages"][1]["content"])
     assert sent["other_issue_names"] == others
     assert "leave the place out" in fake.calls[0]["messages"][0]["content"]
+
+
+class DropFirstTwo:
+    """Says every comment fits except the first two of each issue."""
+
+    def keep(self, name, comments):
+        return list(range(2, len(comments)))
+
+
+class DropAll:
+    def keep(self, name, comments):
+        return []
+
+
+def test_fit_check_moves_comments_that_dont_fit_to_the_outliers(app) -> None:
+    texts, _ = topic_texts(10)
+    add_labelled(app, texts)
+    with app.state.sessionmaker() as session:
+        run = build_issues(session, FakeEmbedder(), KeywordNamer(), min_cluster_size=5, checker=DropFirstTwo())
+        assert (run.comments_used, run.outliers) == (30, 6)
+        sizes = session.scalars(select(Issue.size).where(Issue.run_id == run.id)).all()
+        assert sorted(sizes) == [8, 8, 8]
+        assert session.scalar(select(func.count()).select_from(IssueComment)) == 24
+    with app.state.sessionmaker() as session:
+        run = build_issues(session, FakeEmbedder(), KeywordNamer(), min_cluster_size=5, checker=DropAll())
+        assert run.outliers == 30
+        assert session.scalars(select(Issue).where(Issue.run_id == run.id)).all() == []
+
+
+def test_fit_checker_reads_numbers_and_keeps_all_on_failure() -> None:
+    from kaizen.issues.fit import FitChecker
+
+    fake = FakeCompletion(lambda _: reply(json.dumps({"fits": [1, 3]})))
+    assert FitChecker(completion=fake).keep("Call bells unanswered", ["a", "b", "c"]) == [0, 2]
+    sent = json.loads(fake.calls[0]["messages"][1]["content"])
+    assert sent["issue_name"] == "Call bells unanswered" and sent["comments"][1] == {"n": 2, "text": "b"}
+    garbled = FakeCompletion(lambda _: reply("not json"))
+    assert FitChecker(completion=garbled).keep("x", ["a", "b"]) == [0, 1]
+
+
+def test_a_cut_name_does_not_end_on_despite() -> None:
+    from kaizen.issues.name import _tidy
+
+    assert _tidy("Call handlers insisting patient answer scripted questions despite them being unable") == (
+        "Call handlers insisting patient answer scripted questions"
+    )
