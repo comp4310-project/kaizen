@@ -165,3 +165,27 @@ is how the patient enters hospital care, and `unclear` is only for comments that
 step of care. We chose this over a new stage label because a new label would change the
 database, the synthetic data and every screen, for one data source. The rule is in the guide
 and in the model's instructions, so the prompt version changes with it.
+
+## 2026-12-05 Tighter issue groups and names that don't guess places
+
+Aansh rated run 2 of the real issues by hand, twice, and both times 1 of 6 full issues
+passed P3's rule (8 of 10 comments about one problem and a specific name). Two things
+failed. The biggest group held 142 loosely related ambulance comments, and in it only 3 of
+the 10 sampled comments were about the same problem. Two clean groups got names that added a
+place the comments did not mention.
+
+We made two changes, and chose them on the synthetic sets, not on the real comments:
+
+- HDBSCAN now picks "leaf" clusters, the smaller dense groups, instead of the largest stable
+  ones. A comment then stays in its group only if its cosine similarity to the group's
+  centre is at least 0.5, otherwise it becomes an outlier. On the 1,200-comment fixture the
+  share of top issues where at least 80% of comments share one built-in problem went from
+  73% to 92%, and on the 2,300 set from 83% to 87%. The repo's recovery check still finds
+  7 of 8 built-in problems on the 1,200 set. The cost is more outliers: on the real comments,
+  169 of 366 are grouped instead of 245.
+- The namer is told to name what most comments share, to use only places the comments name,
+  and it gets the names of the issues above it so two issues don't read the same.
+
+Run 3 on the real comments gives 10 issues, all with at least 10 comments, so every one gets
+a full rating sample. It still needs to be rated by two members. We report run 2's result
+as well as run 3's.

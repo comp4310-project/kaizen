@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from kaizen.db import ActivityLog, Channel, Comment, CommentLabel, ImportBatch, Issue, IssueComment, Source
 from kaizen.issues.build import build_issues
-from kaizen.issues.cluster import Cluster, find_clusters
+from kaizen.issues.cluster import Cluster, _core, find_clusters
 from kaizen.issues.embed import normalise
 from kaizen.issues.evaluate import planted_recovery, rating_sheet
 from kaizen.issues.name import IssueNamer, KeywordNamer
@@ -74,6 +74,14 @@ def test_larger_sets_go_through_umap() -> None:
     texts, topics = topic_texts(25)
     clusters, _ = find_clusters(texts, FakeEmbedder().embed(texts), min_cluster_size=8)
     assert sorted({topics[i] for i in c.members}.pop() for c in clusters) == sorted(TOPICS)
+
+
+def test_comments_far_from_the_centre_leave_the_group() -> None:
+    near = normalise(np.array([[1.0, 0.1], [1.0, -0.1], [1.0, 0.0], [1.0, 0.05]]))
+    far = normalise(np.array([[0.0, 1.0]]))
+    vectors = np.vstack([near, far])
+    assert _core([0, 1, 2, 3, 4], vectors, 0.5) == [0, 1, 2, 3]
+    assert _core([0, 1, 2, 3, 4], vectors, None) == [0, 1, 2, 3, 4]
 
 
 def test_too_few_comments_are_all_outliers() -> None:
@@ -237,3 +245,14 @@ def test_llm_names_come_back_in_sentence_case() -> None:
 
     assert _tidy("Corridor Noise Disturbs Sleep During Night Shift") == "Corridor noise disturbs sleep during night shift"
     assert _tidy("long ED waits for IV antibiotics") == "Long ED waits for IV antibiotics"
+
+
+def test_names_already_given_are_sent_so_names_differ() -> None:
+    fake = FakeCompletion(lambda _: reply(json.dumps({"name": "Ambulance waits after a fall at home"})))
+    others = ["Ambulance response delays after 999 call"]
+    assert IssueNamer(completion=fake).name_issue(["ambulance", "fall"], ["Waited 6 hours on the floor"], others) == (
+        "Ambulance waits after a fall at home"
+    )
+    sent = json.loads(fake.calls[0]["messages"][1]["content"])
+    assert sent["other_issue_names"] == others
+    assert "leave the place out" in fake.calls[0]["messages"][0]["content"]

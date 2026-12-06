@@ -84,9 +84,11 @@ def build_issues(
     session.add(run)
     session.flush()
 
+    names: list[str] = []
     for rank, item in enumerate(found, start=1):
         cluster, stats = item.cluster, item.stats
-        name = namer.name_issue(cluster.keywords, [texts[i] for i in cluster.representatives])
+        name = namer.name_issue(cluster.keywords, [texts[i] for i in cluster.representatives], names)
+        names.append(name)
         issue = Issue(
             run_id=run.id,
             rank=rank,
