@@ -121,9 +121,12 @@ added the fit check and moved naming to Sonnet (#82). Run 4 passed 6 of 7 (86%),
 raters agreeing on 81 of 85 comments. Each change was chosen on the synthetic sets before the
 next run was rated.
 
-**What is still weak.** Stage cannot be judged yet: Hemanth and Bhavya relabelled the 150
-comments by hand under the new rule and agreed on 86% (kappa 0.74), and the disagreements
-are being settled before the models are scored. The 86% for issues is partial: P3 asks for
+**Stage against people.** Hemanth and Bhavya relabelled the 150 comments by hand under the
+new rule and agreed on 86% (kappa 0.74). With the 21 disagreements settled, Haiku's stage
+was right 91% to 95% of the time over three runs (target 65%), and qwen's 49%. Against
+Hemanth's labels alone Haiku still gets 81% to 85%.
+
+**What is still weak.** The 86% for issues is partial: P3 asks for
 the top 15 issues, and this data gives 9, of which only 7 have the 10 comments a full rating
 needs. Four of those 7 are the same ambulance wait split four ways, so merging near-duplicate
 issues is the next step. The fit check has a cost too: more comments end up as outliers (236

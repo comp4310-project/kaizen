@@ -37,7 +37,8 @@ as the local-model result.
 | Sentiment macro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.92 to 0.93 | 0.75 | yes |
 | Category micro F1, Claude Haiku 5.5, after #67 | same, 3 runs | 0.80 to 0.85 | 0.70 | yes |
 | Urgency: high comments flagged, Claude Haiku 5.5, after #67 | same, 3 runs | 8, 9, 9 of 10 | 80% | yes |
-| Stage accuracy, Claude Haiku 5.5 | same, relabelled by 2 members | waiting for 21 disagreements to be settled | 65% | not measured |
+| Stage accuracy, Claude Haiku 5.5 | 150 real comments, relabelled by 2 members, 3 runs | 95%, 92%, 91% | 65% | yes |
+| Stage accuracy, local LLM, against the new labels | same | 49% | 65% | no |
 | Stage labels: agreement between 2 members | 150 real comments, current guide | 129 of 150 (86%), Cohen's kappa 0.74 | none set | n/a |
 | Baseline, trained on synthetic, all four labels | same | 0.27 / 0.24 / 0.09 / 0.10 | as above | no |
 | Baseline, all four labels | 300 held-out synthetic | 0.996 / 0.955 / 97% / 95% | as above | yes, but see below |
@@ -152,8 +153,12 @@ annotator 1 and the adjudicator ran on Claude Opus 5.5 and annotator 2 on Claude
 agree with its own family. Second, stage is not reported: the gold
 stage labels were made under the guide before #42 and are almost all `unclear`. Hemanth and
 Bhavya relabelled all 150 by hand under the current guide and agreed on 129 (86%, Cohen's
-kappa 0.74). Once the 21 disagreements are settled, stage accuracy is scored against those
-labels.
+kappa 0.74). Muaz settled the 21 disagreements, and in all 21 chose Bhavya's label, so the
+reference matches Bhavya's labels (73 `admissions`, 77 `unclear`). Against it, Haiku's stage
+was right on 142, 138 and 137 of 150 over the three runs (91% to 95%, target 65%) and qwen's
+on 74 (49%). Against Hemanth's labels alone Haiku still gets 122 to 128 (81% to 85%), so
+the result does not depend on how the disagreements were settled. These are the first
+FR3 labels made by people rather than personas.
 
 ## Issues (FR4)
 
@@ -336,9 +341,9 @@ generous, so 69.5 is a sign the fixes helped, not proof the target is met with r
 
 **Update after the December ratings.** With the Claude models, labelling, suggestions and
 issue grouping meet their targets, issues only on a partial sample of 7. Two members' hand
-ratings back this up for suggestions (75%) and issues (run 4, 86%). Stage still needs the
-settled relabel. The main weak point left is that this data has one dominant problem, the
-ambulance wait, and Kaizen splits it into several issues.
+ratings back this up for suggestions (75%) and issues (run 4, 86%), and Haiku matches the
+stage labels two members made 91% to 95% of the time. The main weak point left is that this
+data has one dominant problem, the ambulance wait, and Kaizen splits it into several issues.
 
 Grouping and the dashboard work: the top real issue, ambulance arrival delays, is coherent
 and correctly named, and participants reached its comments in one click. The weak parts are
