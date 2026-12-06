@@ -67,8 +67,11 @@ reviewers change it. A TF-IDF baseline that needs no model is also included
 
 **Issue grouping (FR4).** Only comments that describe a problem are grouped. Each comment is
 turned into a sentence embedding (all-MiniLM-L6-v2 through fastembed [25], [26]), reduced
-with UMAP [27] and clustered with HDBSCAN [28]. Each cluster becomes an issue. Keywords come
-from class-based TF-IDF, and the model writes a short name from them. These are the same
+with UMAP [27] and clustered with HDBSCAN [28], which takes the smaller "leaf" clusters, and
+a comment stays in its cluster only if it is close to the centre (#80). Each cluster becomes
+an issue. Keywords come from class-based TF-IDF, and Claude Sonnet 5.5 writes a short name
+from them and the typical comments. Claude Haiku then checks each comment against the name
+and moves the ones about a different problem to the outliers (#82). These are the same
 steps as BERTopic [20] without its large PyTorch install. Issues are ranked by size times
 (0.5 plus the share negative) times (1 plus the share high urgency). An issue is flagged
 rising when it has at least 3 comments in the last 7 days and at least twice its earlier
@@ -109,11 +112,23 @@ With Haiku labelling and naming, the same pipeline gives 7 issues, such as "Ambu
 arrival delays for emergency calls" and "Long waiting times in emergency department". Names
 over 8 words are no longer cut off; the namer asks the model once for a shorter name (#68).
 
-**What is still weak.** Stage cannot be judged yet: the reference stage labels were made
-before #42 and are almost all "unclear", so two members are relabelling stage by hand, which
-will also be our first check against real people. On the real comments, 5 of the 7 issues
-are versions of the same ambulance delay problem, and P3 asks for the top 15 issues where
-this data gives only 7. Aansh and Hemanth are rating the 7 by hand. Grouping can also mix
+**Hand ratings of the issues.** Aansh and Hemanth rated the real issues with P3's rule (both
+must find 8 of 10 comments about one problem and a specific name). Run 2 passed 1 of 6
+(Aansh only): one group held 142 loosely related ambulance comments, and two names added
+places the comments never mention. We tightened the clusters and told the namer not to add
+places (#80), and run 3 passed 4 of 10. Three groups still mixed in a nearby problem, so we
+added the fit check and moved naming to Sonnet (#82). Run 4 passed 6 of 7 (86%), with the
+raters agreeing on 81 of 85 comments. Each change was chosen on the synthetic sets before the
+next run was rated.
+
+**What is still weak.** Stage cannot be judged yet: Hemanth and Bhavya relabelled the 150
+comments by hand under the new rule and agreed on 86% (kappa 0.74), and the disagreements
+are being settled before the models are scored. The 86% for issues is partial: P3 asks for
+the top 15 issues, and this data gives 9, of which only 7 have the 10 comments a full rating
+needs. Four of those 7 are the same ambulance wait split four ways, so merging near-duplicate
+issues is the next step. The fit check has a cost too: more comments end up as outliers (236
+of 366), and on the 1,200 synthetic set one built-in problem fewer is found (5 of 8, below
+the target of 6), while the 2,300 set still gives 8 of 8. Grouping can also mix
 patient and staff comments: on the 1,200 synthetic set it did so in two clusters, which is
 why the Compare check missed there (see the comparison part below). The TF-IDF baseline
 scores 0.996 on synthetic data but 0.27 on real comments because it learns the templates,
@@ -178,7 +193,10 @@ change every time issues are rebuilt.
 In the first round, with qwen2.5:7b and simulated raters, none of the 26 suggestions was
 unsafe and every kept quote was real, but citation support averaged only 0.61 of 2. The
 check proves a quote exists, not that it supports the change, which is why a person decides
-on every suggestion. Suggestions from Claude Opus 5.5 are being rated by hand; see 4.7.
+on every suggestion. With Claude Opus 5.5, two of us rated 48 suggestions blind: 75% of
+Kaizen's scored 5 or 6 against the 70% target, none were unsafe, and citation support
+averaged 1.40 of 2. Suggestions written without documents were about as relevant, so the
+documents mainly add a checkable source; see 4.7.
 
 ### Evaluation fixture and one-command evaluation (Bhavya)
 
