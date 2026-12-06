@@ -28,7 +28,11 @@ joined on the comment id. Passwords are stored as bcrypt hashes and login tokens
 SHA-256 hashes. There are three roles: QI staff see and correct everything, unit managers
 see only their own unit, and admins can also create accounts. The API enforces the unit
 rule, so a manager who asks for another unit gets a 403 response, not just a hidden
-button. Logins, imports, form submissions, views and changes each add an activity log row
+button. Logging out deletes the token on the server, so a copied token stops working at
+once instead of lasting its full 12 hours. After 5 wrong passwords in 15 minutes an
+account refuses logins for the rest of that window, even with the right password; tries
+during the lock do not extend it, so someone guessing cannot keep the real user out for
+longer. Logins, imports, form submissions, views and changes each add an activity log row
 with ids and counts, never comment text.
 
 ## 4.9 Health informatics, privacy and security
