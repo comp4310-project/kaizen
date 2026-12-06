@@ -189,3 +189,23 @@ We made two changes, and chose them on the synthetic sets, not on the real comme
 Run 3 on the real comments gives 10 issues, all with at least 10 comments, so every one gets
 a full rating sample. It still needs to be rated by two members. We report run 2's result
 as well as run 3's.
+
+## 2026-12-05 Each comment is checked against its issue's name
+
+Run 3 passed 4 of 10 issues by P3's rule (two raters, 8 of 10 comments about one problem,
+and a specific name). Three groups mixed in a nearby problem, such as call handling with
+hold times, and two clean groups had vague names. We decided on two changes before any run 4
+ratings existed:
+
+- After an issue is named, Claude Haiku reads its comments with the name and keeps only the
+  ones about that problem. The rest become outliers. An issue where fewer than half fit is
+  dropped. This is close to the question the raters answer, which is the point: a QI team
+  should only see comments under an issue that are about it.
+- Names come from Claude Sonnet 5.5 instead of Haiku, see 20 typical comments instead of 10,
+  and must fit most of them.
+
+On the 2,300 synthetic comments, recovery stays 8 of 8. On the 1,200-comment fixture it
+drops from 6 to 5 of 8 when compared the same way (the fit check drops on-topic comments
+when a name is narrower than its group, and two problems fall under 30% coverage). Grouping
+and naming on the real comments now takes about 99 seconds instead of 24, so the whole run
+is still well under 15 minutes. Run 4 has 9 issues; 7 have a full 10-comment sample.
