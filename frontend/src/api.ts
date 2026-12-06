@@ -411,8 +411,17 @@ export const api = {
     return out;
   },
 
+  /**
+   * Forgets the token here at once, then asks the API to delete it (backend/kaizen/api/app.py,
+   * `logout`) so a copy of it stops working too. Not through request(): a 401 here only
+   * means the token had already ended, and must not send the user to "Your login ended".
+   * If the API cannot be reached the token still expires on its own after 12 hours.
+   */
   logout(): void {
+    const token = getToken();
     setToken(null);
+    if (!token) return;
+    fetch(BASE + "/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
   },
 
   me: () => request<Me>("GET", "/me"),
