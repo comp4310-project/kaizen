@@ -30,13 +30,14 @@ are never removed by de-identification.
 | Table | Holds | Notes |
 |---|---|---|
 | `users` | username, bcrypt hash, role (`qi`, `manager`, `admin`), unit | A manager must have a unit |
-| `auth_tokens` | SHA-256 of each login token, user, expiry | Tokens last 12 hours |
+| `auth_tokens` | SHA-256 of each login token, user, expiry | Tokens last 12 hours, or until `POST /auth/logout` deletes them |
 | `import_batches` | channel (`csv` or `form`), who uploaded, rows saved and rejected | The file name is not kept, since it can hold a name |
 | `comments` | source, unit, date, de-identified text, count of each tag removed | Original text is never written |
 | `activity_log` | who, action, what it was about, details, when | Details never hold comment text |
 
-Logged actions so far: `login`, `login_failed`, `import_csv`, `submit_form`,
-`view_comments`, `create_user`.
+Logged actions so far: `login`, `login_failed`, `login_locked`, `logout`, `import_csv`,
+`submit_form`, `view_comments`, `create_user`. A `login_failed` row names the account when
+it exists, which is how wrong passwords are counted for the lockout below.
 
 ## API
 
@@ -45,7 +46,8 @@ serves the full, current docs at `/docs`.
 
 | Method and path | Who | Does |
 |---|---|---|
-| `POST /auth/login` | anyone | Returns a token to send as `Authorization: Bearer <token>` |
+| `POST /auth/login` | anyone | Returns a token to send as `Authorization: Bearer <token>`. After 5 wrong passwords for one account in 15 minutes it returns 429 for that account, even with the right password, until the oldest of the 5 is 15 minutes old. A successful login resets the count |
+| `POST /auth/logout` | logged in | Deletes the token sent with the request, so it stops working at once. 204 |
 | `GET /me` | logged in | The current user's name, role and unit |
 | `GET /units` | anyone | The unit list, for the form |
 | `POST /feedback` | anyone, no login | The web form: `text`, `source`, `unit`, optional `date` |

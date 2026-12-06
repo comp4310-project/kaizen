@@ -11,12 +11,22 @@ from __future__ import annotations
 import threading
 from datetime import date
 
-from fastapi import Depends, FastAPI, HTTPException, Query, UploadFile, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import String, cast, func, select
 from sqlalchemy.orm import Session
 
-from kaizen.api.auth import current_user, get_session, hash_password, issue_token, require, unit_scope, verify_password
+from kaizen.api.auth import (
+    current_token,
+    current_user,
+    get_session,
+    hash_password,
+    issue_token,
+    lockout_minutes,
+    require,
+    unit_scope,
+    verify_password,
+)
 from kaizen.api.compare import router as compare_router
 from kaizen.api.corrections import router as corrections_router
 from kaizen.api.issues import router as issues_router
@@ -25,7 +35,18 @@ from kaizen.api.runs import default_pipeline
 from kaizen.api.runs import router as runs_router
 from kaizen.api.suggestions import router as suggestions_router
 from kaizen.classify.labels import Category, Stage
-from kaizen.db import ActivityLog, Channel, Comment, CommentLabel, Role, Source, User, make_engine, make_sessionmaker
+from kaizen.db import (
+    ActivityLog,
+    AuthToken,
+    Channel,
+    Comment,
+    CommentLabel,
+    Role,
+    Source,
+    User,
+    make_engine,
+    make_sessionmaker,
+)
 from kaizen.ingest.csv_import import CsvFormatError, check_row, parse_csv
 from kaizen.ingest.save import save_feedback
 from kaizen.units import UNITS, is_known_unit
@@ -82,14 +103,33 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @app.post("/auth/login")
     def login(body: LoginIn, session: Session = Depends(get_session)):
         user = session.scalar(select(User).where(User.username == body.username))
+        # Checked before the password, so a right guess during the lock gets nowhere either.
+        wait = lockout_minutes(session, user) if user is not None else 0
+        if wait:
+            log(session, user, "login_locked")
+            session.commit()
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                f"too many wrong passwords for this account, try again in {wait} minute{'s' if wait > 1 else ''}",
+            )
         if user is None or not user.active or not verify_password(body.password, user.password_hash):
-            log(session, None, "login_failed")
+            # Tied to the account when it exists, so lockout_minutes can count it.
+            log(session, user, "login_failed")
             session.commit()
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "wrong username or password")
         token = issue_token(session, user)
         log(session, user, "login")
         session.commit()
         return {"token": token, "role": user.role.value, "unit": user.unit}
+
+    @app.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+    def logout(token: AuthToken = Depends(current_token), session: Session = Depends(get_session)):
+        """Deletes the token, so a copy of it stops working now and not 12 hours later."""
+        user = session.get(User, token.user_id)
+        session.delete(token)
+        log(session, user, "logout")
+        session.commit()
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     @app.get("/units")
     def units():
