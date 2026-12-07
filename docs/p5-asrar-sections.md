@@ -171,8 +171,8 @@ is a second check that asks whether the cited passage actually entails the chang
 weak ones for the reviewer rather than dropping them. The library is small and mostly
 fictional, so the suggestions show the method, not real hospital policy; a hospital would
 load its own policies and, with permission, Ontario Health's quality standards. The hand
-ratings cover 48 suggestions from two raters, short of the 40 Kaizen suggestions P3 planned
-(24 with documents), and both raters are team members who built the system. Finally, we measured whether
+ratings cover 24 Kaizen suggestions (48 with the comparison arm), fewer than the 40 P3
+planned, and both raters are team members who built the system. Finally, we measured whether
 suggestions are relevant, actionable and supported, not whether an accepted suggestion
 improved anything. Tracking the measure each suggestion names after it is accepted would
 close that loop.
