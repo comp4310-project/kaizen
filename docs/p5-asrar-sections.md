@@ -140,8 +140,12 @@ citation support averaged 0.61 of 2. The ratings showed the check's limit: it pr
 exists, not that it supports the change, which is why a person decides on every suggestion.
 The same run exposed two faults that we fixed: issues made of non-answers such as "Nothing"
 were being sent for suggestions (#27), and the local model rejected every request because of
-a setting it does not support (#37). Suggestions from Claude Opus 5.5 for the 2,300 synthetic
-comments are now being rated by hand by team members; their scores belong in 4.7.
+a setting it does not support (#37). With Claude Opus 5.5, the model P3 planned, two of us
+rated 48 suggestions for the same 13 issues by hand, blind and shuffled: 75% of Kaizen's 24
+scored 5 or 6 against the 70% target, none were unsafe, and citation support averaged 1.40
+of 2. One more draft was thrown out by the citation check. The 24 written without documents
+were about as relevant and as actionable, so with a model this size the documents add a
+checkable source for each change rather than better ideas; full results are in 4.7.
 
 ## 4.9 Health informatics, privacy and safety: suggestions (Asrar)
 
@@ -157,14 +161,18 @@ had no permission to republish.
 
 ## 4.10 Challenges, limitations and future work: suggestions (Asrar)
 
-The main limitation is that a real quote is not the same as a supporting one: simulated
-raters gave citation support 0.61 of 2 even though every quote passed the check. A next step
+The main limitation is that a real quote is not the same as a supporting one. Every kept
+quote passed the check, yet citation support was 0.61 of 2 with the local model and 1.40 of
+2 with Claude Opus 5.5 in the hand ratings, so some quotes still do not back the change they
+are attached to. A second finding is that suggestions written without documents were rated
+about as relevant, so the documents' value is traceability: a reviewer can check where each
+change came from. A next step
 is a second check that asks whether the cited passage actually entails the change, flagging
 weak ones for the reviewer rather than dropping them. The library is small and mostly
 fictional, so the suggestions show the method, not real hospital policy; a hospital would
-load its own policies and, with permission, Ontario Health's quality standards. The first
-ratings came from simulated raters built on the same model family that drafted some of the
-suggestions, and the human round is still being scored. Finally, we measured whether
+load its own policies and, with permission, Ontario Health's quality standards. The hand
+ratings cover 48 suggestions from two raters, short of the 40 Kaizen suggestions P3 planned
+(24 with documents), and both raters are team members who built the system. Finally, we measured whether
 suggestions are relevant, actionable and supported, not whether an accepted suggestion
 improved anything. Tracking the measure each suggestion names after it is accepted would
 close that loop.
